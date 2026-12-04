@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -18,11 +17,11 @@
       --text-sub: #94a3b8;
     }
 
-    
-{
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       min-height: 100vh;
@@ -38,7 +37,7 @@
       margin: 0 auto;
     }
 
-    /* 顶部 Logo 区域 /
+    /* 顶部 Logo 区域 */
     .header {
       text-align: center;
       margin-bottom: 32px;
@@ -53,9 +52,242 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
 
-    / 快捷搜索框 */
+    /* 快捷搜索框 */
     .search-box {
       max-width: 580px;
       margin: 24px auto 38px;
       display: flex;
-      gap: 8px; 
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    .search-box select {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: none;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .search-box select option {
+      background: #141c31;
+      color: var(--text-main);
+    }
+        .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 15px;
+      padding: 10px 8px;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-sub);
+    }
+
+    .search-box button {
+      background: var(--accent);
+      color: #0b1020;
+      border: none;
+      border-radius: 10px;
+      padding: 0 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .search-box button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* 分类卡片网格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: rgba(99, 179, 237, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 15px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .link-item {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--item-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.18s ease;
+    }
+        .link-item:hover {
+      background: var(--item-hover);
+      border-color: rgba(99, 179, 237, 0.5);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 宽卡片（链接多的分类占满一行） */
+    .card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 42px;
+      font-size: 12px;
+      color: var(--text-sub);
+      opacity: 0.7;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 24px 14px 40px;
+      }
+      .search-box button {
+        padding: 0 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部图片：记得把 generated.png 传到仓库根目录，或替换成你的 R2 图片链接 -->
+    <header class="header">
+      <img
+        class="banner-img"
+        src="./generated.png"
+        alt="导航横幅"
+        onerror="this.style.display='none'"
+      />
+    </header>
+
+    <!-- 快捷搜索栏 -->
+    <form class="search-box" id="searchForm">
+      <select id="searchEngine" aria-label="搜索引擎">
+        <option value="https://www.google.com/search?q=">Google</option>
+        <option value="https://www.bing.com/search?q=">Bing</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="输入关键词回车搜索..." autocomplete="off" />
+      <button type="submit">搜索</button>
+    </form>
+
+    <!-- 导航分类区：以后想加链接，直接照着 <a class="link-item" ...> 复制一行就行 -->
+    <main class="grid">
+      <section class="card">
+        <h2 class="card-title">搜索</h2>
+        <div class="links">
+          <a class="link-item" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Google (股沟搜索)</a>
+          <a class="link-item" href="https://www.bing.com/?form=SPHPRE1&bbtnserp=1&bbtnfrm=WSSHRH" target="_blank" rel="noopener noreferrer">微软大病</a>
+        </div>
+      </section>
+            <section class="card">
+        <h2 class="card-title">邮箱</h2>
+        <div class="links">
+          <a class="link-item" href="https://mail.google.com/mail/u/0/" target="_blank" rel="noopener noreferrer">Gmail</a>
+          <a class="link-item" href="https://mail.qq.com/" target="_blank" rel="noopener noreferrer">QQ邮箱</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">视频与直播</h2>
+        <div class="links">
+          <a class="link-item" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">油管</a>
+          <a class="link-item" href="https://www.netflix.com/jp-en/" target="_blank" rel="noopener noreferrer">网飞</a>
+          <a class="link-item" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer">Twitch</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">游戏</h2>
+        <div class="links">
+          <a class="link-item" href="https://store.nintendo.com.hk/" target="_blank" rel="noopener noreferrer">任天堂在线商店</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">机场与通讯</h2>
+        <div class="links">
+          <a class="link-item" href="https://flowercloud.net/submitticket.php" target="_blank" rel="noopener noreferrer">花云</a>
+          <a class="link-item" href="https://www.fortress.com.hk/zh-hk/promotion/hahasim" target="_blank" rel="noopener noreferrer">丰泽官网</a>
+        </div>
+      </section>
+            <section class="card wide">
+        <h2 class="card-title">VPS 与路由器</h2>
+        <div class="links">
+          <a class="link-item" href="https://wannafxxkroco.xyz/" target="_blank" rel="noopener noreferrer">自己的网站</a>
+          <a class="link-item" href="http://192.168.30.1/cgi-bin/luci/" target="_blank" rel="noopener noreferrer">ImmortalWrt 后台</a>
+          <a class="link-item" href="https://mail.google.com/mail/u/0/?hl=zh-CN#inbox/FMfcgzQjhKTPJtFTvWxJJGxrqvLsnqrN" target="_blank" rel="noopener noreferrer">VPS 重要资料</a>
+          <a class="link-item" href="https://dash.cloudflare.com/67f3ea196ede1a8cad362b6d36f5e910/workers-and-pages" target="_blank" rel="noopener noreferrer">网站后台</a>
+          <a class="link-item" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      wannafxxkroco.xyz
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("searchForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return;
+      const engine = document.getElementById("searchEngine").value;
+      window.open(engine + encodeURIComponent(q), "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
