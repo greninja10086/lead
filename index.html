@@ -1,1 +1,61 @@
-<h1>导航页测试</h1>
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的导航</title>
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #121a30;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --item-bg: rgba(255, 255, 255, 0.06);
+      --item-hover: rgba(99, 179, 237, 0.18);
+      --accent: #63b3ed;
+      --text-main: #edf2f7;
+      --text-sub: #94a3b8;
+    }
+
+    
+{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;}
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 20% 0%, #1b2a4a 0%, var(--bg-1) 48%, #070a14 100%);
+      padding: 40px 20px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* 顶部 Logo 区域 /
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .banner-img {
+      max-width: 100%;
+      width: 391px;
+      height: auto;
+      border-radius: 12px;
+      display: inline-block;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    / 快捷搜索框 */
+    .search-box {
+      max-width: 580px;
+      margin: 24px auto 38px;
+      display: flex;
+      gap: 8px; 
