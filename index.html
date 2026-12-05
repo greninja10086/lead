@@ -206,6 +206,70 @@
       grid-column: 1 / -1;
     }
 
+    /* 底部小组件 */
+    .widgets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      background: var(--item-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .status-label {
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .status-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    .latency-fast { color: #68d391; }
+    .latency-mid { color: #f6ad55; }
+    .latency-slow { color: #fc8181; }
+
+    .weather-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 76px;
+    }
+
+    .weather-icon {
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .weather-temp {
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .weather-desc {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
     .footer {
       text-align: center;
       margin-top: 42px;
@@ -326,27 +390,207 @@
           
         </div>
       </section>
+
+    <!-- 底部小组件 -->
+    <section class="widgets">
+      <section class="card">
+        <h2 class="card-title">容器状态</h2>
+        <div class="status-list">
+          <div class="status-row">
+            <span class="status-label">容器 IP</span>
+            <span class="status-value" id="serverIp">检测中…</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">到用户延迟</span>
+            <span class="status-value" id="latency">检测中…</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">你的 IP</span>
+            <span class="status-value" id="userIp">检测中…</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">天气</h2>
+        <div class="weather-box">
+          <span class="weather-icon" id="weatherIcon">⏳</span>
+          <div>
+            <div class="weather-temp" id="weatherTemp">--°</div>
+            <div class="weather-desc" id="weatherDesc">定位中…</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
     <footer class="footer">
       wannafxxkroco.xyz
     </footer>
   </div>
 
   <script>
-    const engineSelect = document.getElementById("searchEngine");
-    const engineLogo = document.getElementById("engineLogo");
+    // ===== 可配置项 =====
+    const CONFIG = {
+      // 留空 = 自动用 DNS 解析当前域名作为容器 IP
+      // 也可手动填源站 IP，例如 '162.251.92.11'
+      serverIp: ""
+    };
 
-    // 切换搜索引擎时，同步更新图标
+    const $ = (id) => document.getElementById(id);
+
+    // 带超时的 JSON 请求
+    async function fetchJson(url, timeout = 7000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeout);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ===== 搜索引擎切换 + 搜索 =====
+    const engineSelect = $("searchEngine");
+    const engineLogo = $("engineLogo");
     engineSelect.addEventListener("change", function () {
       engineLogo.src = this.options[this.selectedIndex].dataset.logo;
     });
-
-    document.getElementById("searchForm").addEventListener("submit", function (e) {
+    $("searchForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      const q = document.getElementById("searchInput").value.trim();
+      const q = $("searchInput").value.trim();
       if (!q) return;
-      const engine = document.getElementById("searchEngine").value;
-      window.open(engine + encodeURIComponent(q), "_blank", "noopener,noreferrer");
+      window.open(engineSelect.value + encodeURIComponent(q), "_blank", "noopener,noreferrer");
     });
+
+    // ===== 小组件 =====
+    // 容器 IP：优先用配置，否则 DoH 解析当前域名
+    async function getServerIp() {
+      if (CONFIG.serverIp) return CONFIG.serverIp;
+      const host = location.hostname;
+      if (!host || host === "localhost" || host === "127.0.0.1") return "本地环境";
+      const dohSources = [
+        (h) => `https://doh.pub/dns-query?name=${encodeURIComponent(h)}&type=A`,
+        (h) => `https://dns.google/resolve?name=${encodeURIComponent(h)}&type=A`
+      ];
+      for (const build of dohSources) {
+        try {
+          const d = await fetchJson(build(host), 5000);
+          const answer = (d.Answer || []).find((x) => x.type === 1);
+          if (answer && answer.data) return answer.data;
+        } catch (e) { /* 试下一个源 */ }
+      }
+      return host;
+    }
+
+    // 用户 IP + 经纬度（多源 fallback）
+    async function getClientInfo() {
+      const sources = [
+        async () => {
+          const d = await fetchJson("https://ipapi.co/json/");
+          if (!d.ip) return null;
+          return { ip: d.ip, lat: d.latitude, lon: d.longitude, city: d.city || d.region };
+        },
+        async () => {
+          const d = await fetchJson("https://ipinfo.io/json");
+          if (!d.ip) return null;
+          const [lat, lon] = (d.loc || "").split(",").map(Number);
+          return { ip: d.ip, lat, lon, city: d.city || d.region };
+        },
+        async () => {
+          const d = await fetchJson("https://myip.ipip.net/json");
+          const ip = d && (d.ip || (d.data && d.data.ip));
+          if (!ip) return null;
+          return { ip, lat: null, lon: null, city: "" };
+        }
+      ];
+      for (const s of sources) {
+        try {
+          const r = await s();
+          if (r && r.ip) return r;
+        } catch (e) { /* 试下一个源 */ }
+      }
+      return null;
+    }
+
+    // 到用户延迟：对自身发 HEAD 请求测 RTT
+    async function measureLatency() {
+      try {
+        const t0 = performance.now();
+        await fetch(`${location.origin}/?_t=${Date.now()}`, { method: "HEAD", cache: "no-store" });
+        return Math.round(performance.now() - t0);
+      } catch (e) {
+        const nav = performance.getEntriesByType("navigation")[0];
+        return nav ? Math.round(nav.responseEnd - nav.requestStart) : null;
+      }
+    }
+
+    // WMO weather code → 文案 + 图标
+    const WEATHER = {
+      0: ["晴", "☀️"], 1: ["晴间多云", "🌤️"], 2: ["多云", "⛅"], 3: ["阴", "☁️"],
+      45: ["雾", "🌫️"], 48: ["雾凇", "🌫️"],
+      51: ["毛毛雨", "🌦️"], 53: ["小雨", "🌦️"], 55: ["中雨", "🌧️"],
+      56: ["冻雨", "🌧️"], 57: ["冻雨", "🌧️"],
+      61: ["小雨", "🌧️"], 63: ["中雨", "🌧️"], 65: ["大雨", "🌧️"],
+      66: ["冻雨", "🌧️"], 67: ["冻雨", "🌧️"],
+      71: ["小雪", "🌨️"], 73: ["中雪", "🌨️"], 75: ["大雪", "❄️"], 77: ["米雪", "🌨️"],
+      80: ["阵雨", "🌦️"], 81: ["阵雨", "🌧️"], 82: ["强阵雨", "⛈️"],
+      85: ["阵雪", "🌨️"], 86: ["阵雪", "🌨️"],
+      95: ["雷阵雨", "⛈️"], 96: ["雷暴冰雹", "⛈️"], 99: ["强雷暴冰雹", "⛈️"]
+    };
+
+    async function getWeather(lat, lon) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
+      const d = await fetchJson(url);
+      const c = d.current || {};
+      const [desc, icon] = WEATHER[c.weather_code] || ["未知", "🌡️"];
+      return {
+        temp: Math.round(c.temperature_2m),
+        desc,
+        icon,
+        humidity: c.relative_humidity_2m
+      };
+    }
+
+    async function initWidgets() {
+      // 容器 IP
+      $("serverIp").textContent = "检测中…";
+      $("serverIp").textContent = await getServerIp();
+
+      // 到用户延迟
+      $("latency").textContent = "检测中…";
+      const ms = await measureLatency();
+      if (ms != null) {
+        const el = $("latency");
+        el.textContent = ms + " ms";
+        el.className = "status-value " + (ms < 100 ? "latency-fast" : ms < 300 ? "latency-mid" : "latency-slow");
+      } else {
+        $("latency").textContent = "不可用";
+      }
+
+      // 用户 IP
+      $("userIp").textContent = "检测中…";
+      const info = await getClientInfo();
+      $("userIp").textContent = info ? info.ip : "获取失败";
+
+      // 天气
+      if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
+        try {
+          const w = await getWeather(info.lat, info.lon);
+          $("weatherIcon").textContent = w.icon;
+          $("weatherTemp").textContent = w.temp + "°";
+          $("weatherDesc").textContent =
+            (info.city ? info.city + " · " : "") + w.desc + " · 湿度 " + w.humidity + "%";
+        } catch (e) {
+          $("weatherDesc").textContent = "天气加载失败（API 不可达）";
+        }
+      } else {
+        $("weatherDesc").textContent = "无法定位，天气不可用";
+      }
+    }
+
+    initWidgets();
   </script>
 </body>
 </html>
