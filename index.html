@@ -8,9 +8,9 @@
     :root {
       --bg-1: #0b1020;
       --bg-2: #121a30;
-      --card-bg: rgba(255, 255, 255, 0.05);
-      --card-border: rgba(255, 255, 255, 0.1);
-      --item-bg: rgba(255, 255, 255, 0.06);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --item-bg: rgba(255, 255, 255, 0.04);
       --item-hover: rgba(99, 179, 237, 0.18);
       --accent: #63b3ed;
       --text-main: #edf2f7;
@@ -56,6 +56,7 @@
       max-width: 580px;
       margin: 24px auto 38px;
       display: flex;
+      align-items: center;
       gap: 8px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -64,22 +65,43 @@
       backdrop-filter: blur(12px);
     }
 
+    /* 搜索引擎图标 */
+    .engine-logo {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+    }
+
+    /* 搜索引擎下拉框：玻璃拟态样式 */
     .search-box select {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-main);
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
+      height: 40px;
       padding: 0 12px;
       font-size: 14px;
       outline: none;
       cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-box select:hover {
+      border-color: rgba(99, 179, 237, 0.5);
+      background: rgba(99, 179, 237, 0.12);
     }
 
     .search-box select option {
       background: #141c31;
       color: var(--text-main);
     }
-        .search-box input {
+
+    .search-box input {
       flex: 1;
       background: transparent;
       border: none;
@@ -99,6 +121,7 @@
       border: none;
       border-radius: 10px;
       padding: 0 18px;
+      height: 40px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -169,7 +192,8 @@
       font-size: 14px;
       transition: all 0.18s ease;
     }
-        .link-item:hover {
+
+    .link-item:hover {
       background: var(--item-hover);
       border-color: rgba(99, 179, 237, 0.5);
       color: #ffffff;
@@ -214,9 +238,15 @@
 
     <!-- 快捷搜索栏 -->
     <form class="search-box" id="searchForm">
+      <img
+        id="engineLogo"
+        class="engine-logo"
+        src="https://user67905.na.imgto.link/public/20261205/adb94f1e1e6af82e9f287ea9-image.avif"
+        alt="搜索引擎图标"
+      />
       <select id="searchEngine" aria-label="搜索引擎">
-        <option value="https://www.google.com/search?q=">Google</option>
-        <option value="https://www.bing.com/search?q=">Bing</option>
+        <option value="https://www.google.com/search?q=" data-logo="https://user67905.na.imgto.link/public/20261205/adb94f1e1e6af82e9f287ea9-image.avif">Google</option>
+        <option value="https://www.bing.com/search?q=" data-logo="https://user67905.na.imgto.link/public/20261205/6e21905cee8326654f2ca941-image.avif">Bing</option>
       </select>
       <input type="text" id="searchInput" placeholder="输入关键词回车搜索..." autocomplete="off" />
       <button type="submit">搜索</button>
@@ -302,6 +332,14 @@
   </div>
 
   <script>
+    const engineSelect = document.getElementById("searchEngine");
+    const engineLogo = document.getElementById("engineLogo");
+
+    // 切换搜索引擎时，同步更新图标
+    engineSelect.addEventListener("change", function () {
+      engineLogo.src = this.options[this.selectedIndex].dataset.logo;
+    });
+
     document.getElementById("searchForm").addEventListener("submit", function (e) {
       e.preventDefault();
       const q = document.getElementById("searchInput").value.trim();
