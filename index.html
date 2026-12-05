@@ -363,6 +363,29 @@
       <input type="text" id="searchInput" placeholder="输入关键词回车搜索..." autocomplete="off" />
       <button type="submit">搜索</button>
     </form>
+        <!-- 细长状态与天气条 -->
+    <section class="info-bar">
+      <div class="info-group">
+        <span class="info-item">
+          <span class="status-label">容器 IP</span>
+          <span class="status-value" id="serverIp">检测中…</span>
+        </span>
+        <span class="info-item">
+          <span class="status-label">延迟</span>
+          <span class="status-value" id="latency">检测中…</span>
+        </span>
+        <span class="info-item">
+          <span class="status-label">你的 IP</span>
+          <span class="status-value" id="userIp">检测中…</span>
+        </span>
+      </div>
+
+      <div class="info-weather">
+        <span class="weather-icon" id="weatherIcon">⏳</span>
+        <span class="weather-temp" id="weatherTemp">--°</span>
+        <span class="weather-desc" id="weatherDesc">定位中…</span>
+      </div>
+    </section>
 
     <!-- 导航分类区：以后想加链接，直接照着 <a class="link-item" ...> 复制一行就行 -->
     <main class="grid">
@@ -439,37 +462,7 @@
         </div>
       </section>
 
-    <!-- 底部小组件 -->
-    <section class="widgets">
-      <section class="card">
-        <h2 class="card-title">容器状态</h2>
-        <div class="status-list">
-          <div class="status-row">
-            <span class="status-label">容器 IP</span>
-            <span class="status-value" id="serverIp">检测中…</span>
-          </div>
-          <div class="status-row">
-            <span class="status-label">到用户延迟</span>
-            <span class="status-value" id="latency">检测中…</span>
-          </div>
-          <div class="status-row">
-            <span class="status-label">你的 IP</span>
-            <span class="status-value" id="userIp">检测中…</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title">天气</h2>
-        <div class="weather-box">
-          <span class="weather-icon" id="weatherIcon">⏳</span>
-          <div>
-            <div class="weather-temp" id="weatherTemp">--°</div>
-            <div class="weather-desc" id="weatherDesc">定位中…</div>
-          </div>
-        </div>
-      </section>
-    </section>
+  
 
     <footer class="footer">
       wannafxxkroco.xyz
