@@ -1,0 +1,35 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [ "main" ] # 如果你的默认分支叫 master，把这里改成 master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 如果你用的是 Vue / React / Vite 这类需要打包的模板，把下面 6 行前面的 # 删掉：
+      # - name: Setup Node
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: 20
+      # - name: Build
+      #   run: npm install && npm run build
+
+      - name: Deploy via rsync
+        env:
+          VPS_KEY: ${{ secrets.VPS_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # 纯静态 HTML 就保留 ./ ；如果是上面 build 出来的，把下面的 ./ 改成 ./dist/
+          rsync -avz --delete --exclude='.git' --exclude='.github' \
+            -e "ssh -i ~/.ssh/deploy_key -p ${VPS_PORT:-22} -o StrictHostKeyChecking=no" \
+            ./ "$VPS_USER@$VPS_HOST:/var/www/klonoalink/"
