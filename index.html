@@ -13,25 +13,14 @@
         const response = await fetch(sourceUrl, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         let html = await response.text();
-
         html = html.replace(
           "background:linear-gradient(135deg,var(--bg-1),var(--bg-2));",
           "background:linear-gradient(rgba(11,16,32,.55),rgba(11,16,32,.55)),url('./sfr.png') center/cover fixed;"
         );
 
         const iconBarStyles = `
-    :root { --card-bg:rgba(11,16,32,.42); --item-bg:rgba(11,16,32,.30); --text-main:#fff; --text-sub:#fff; }
-    body { color:#fff; }
-    .search-box,.card,.quick-bar { background:rgba(11,16,32,.42) !important; border-color:rgba(255,255,255,.16) !important; }
-    .link-item,.status-row { background:rgba(11,16,32,.30) !important; color:#fff !important; opacity:1; }
-    .card-title,.status-label,.status-value,.weather-temp,.weather-desc,.footer,.quick-site,.quick-bar,.search-box input,.search-box select { color:#fff !important; opacity:1; }
-    .card-title { text-shadow:0 1px 2px rgba(0,0,0,.35); }
-    .status-value.ip-link { color:#fff !important; }
-    .search-box input::placeholder { color:#fff !important; opacity:1; }
-    .footer { text-shadow:0 1px 2px rgba(0,0,0,.45); }
-
-    .quick-bar { max-width:580px; margin:-22px auto 34px; display:flex; align-items:flex-start; justify-content:space-around; gap:8px; padding:20px; border:1px solid rgba(255,255,255,.16); border-radius:16px; backdrop-filter:blur(5px); }
-    .quick-site { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:9px; text-decoration:none; transition:transform .18s; }
+    .quick-bar { max-width:580px; margin:-22px auto 34px; display:flex; align-items:flex-start; justify-content:space-around; gap:8px; padding:20px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; backdrop-filter:blur(5px); }
+    .quick-site { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--text-main); text-decoration:none; transition:transform .18s; }
     .quick-site:hover { transform:translateY(-2px); }
     .quick-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.09); font-size:23px; font-weight:700; overflow:hidden; }
     .quick-icon.google { background:transparent; }
@@ -43,7 +32,7 @@
     .quick-icon.twitch svg path:first-child { fill:#a970ff; }
     .quick-icon.twitch svg path:last-child { fill:#fff; }
     .quick-icon.netflix svg { filter:none; }
-    .site-latency { min-height:16px; color:#fff; font-size:12px; white-space:nowrap; opacity:1; }
+    .site-latency { min-height:16px; color:var(--text-sub); font-size:12px; white-space:nowrap; }
     .site-latency.latency-fast { color:#68d391; }
     .site-latency.latency-mid { color:#f6ad55; }
     .site-latency.latency-slow { color:#fc8181; }
