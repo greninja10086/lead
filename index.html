@@ -9,6 +9,8 @@
   <script>
     (async () => {
       const sourceUrl = "https://raw.githubusercontent.com/greninja10086/lead/0e805e853f1e2a6a73f0001baec8f0f653bb4d7e/index.html";
+      const qweatherKey = "c1ceb728a9124d1cb88337527393d310";
+
       try {
         const response = await fetch(sourceUrl, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -19,11 +21,29 @@
           "background:linear-gradient(rgba(11,16,32,.55),rgba(11,16,32,.55)),url('./sfr.png') center/cover fixed;"
         );
 
-        const start = html.indexOf("    async function initWidgets() {");
-        const end = html.indexOf("    initWidgets();", start);
-        if (start === -1 || end === -1) throw new Error("找不到状态组件初始化代码");
+        const weatherStart = html.indexOf("    async function getWeather(lat, lon) {");
+        const weatherNext = html.indexOf("    function setIpLink", weatherStart);
+        if (weatherStart !== -1 && weatherNext !== -1) {
+          const weatherReplacement = `    async function getWeather(lat, lon) {
+      const url = "https://api.qweather.com/v7/weather/now?location=" + lon + "," + lat + "&key=" + qweatherKey;
+      const d = await fetchJson(url);
+      if (d.code !== "200" || !d.now) throw new Error("QWeather error " + d.code);
+      const now = d.now;
+      return {
+        temp: Math.round(Number(now.temp)),
+        desc: now.text || "未知",
+        icon: now.text || "🌡️",
+        humidity: now.humidity
+      };
+    }
+`;
+          html = html.slice(0, weatherStart) + weatherReplacement + html.slice(weatherNext);
+        }
 
-        const parallelInit = `    async function initWidgets() {
+        const initStart = html.indexOf("    async function initWidgets() {");
+        const initEnd = html.indexOf("    initWidgets();", initStart);
+        if (initStart !== -1 && initEnd !== -1) {
+          const parallelInit = `    async function initWidgets() {
       const tasks = [
         getServerIp().then((ip) => setIpLink("serverIp", ip)).catch(() => setIpLink("serverIp", "获取失败")),
         measureLatency().then((ms) => {
@@ -40,11 +60,12 @@
           if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
             try {
               const w = await getWeather(info.lat, info.lon);
-              $("weatherIcon").textContent = w.icon;
+              $("weatherIcon").textContent = "🌤️";
               $("weatherTemp").textContent = w.temp + "°";
               $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + w.desc + " · 湿度 " + w.humidity + "%";
             } catch (e) {
-              $("weatherDesc").textContent = "天气加载失败（API 不可达）";
+              $("weatherDesc").textContent = "天气加载失败";
+              $("weatherIcon").textContent = "🌡️";
             }
           } else {
             $("weatherDesc").textContent = "无法定位，天气不可用";
@@ -58,8 +79,9 @@
       await Promise.allSettled(tasks);
     }
 `;
+          html = html.slice(0, initStart) + parallelInit + html.slice(initEnd);
+        }
 
-        html = html.slice(0, start) + parallelInit + html.slice(end);
         document.open();
         document.write(html);
         document.close();
