@@ -13,42 +13,52 @@
         const response = await fetch(sourceUrl, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         let html = await response.text();
+
         html = html.replace(
           "background:linear-gradient(135deg,var(--bg-1),var(--bg-2));",
           "background:linear-gradient(rgba(11,16,32,.55),rgba(11,16,32,.55)),url('./sfr.png') center/cover fixed;"
         );
+
         const start = html.indexOf("    async function initWidgets() {");
         const end = html.indexOf("    initWidgets();", start);
         if (start === -1 || end === -1) throw new Error("找不到状态组件初始化代码");
+
         const parallelInit = `    async function initWidgets() {
-      const serverIpTask = getServerIp().then((ip) => setIpLink("serverIp", ip));
-      const latencyTask = measureLatency().then((ms) => {
-        const el = $("latency");
-        if (ms != null) {
-          el.textContent = ms + " ms";
-          el.className = "status-value " + (ms < 100 ? "latency-fast" : ms < 300 ? "latency-mid" : "latency-slow");
-        } else {
-          el.textContent = "检测失败";
-        }
-      });
-      const weatherTask = getClientInfo().then(async (info) => {
-        setIpLink("userIp", info ? info.ip : "获取失败");
-        if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
-          try {
-            const w = await getWeather(info.lat, info.lon);
-            $("weatherIcon").textContent = w.icon;
-            $("weatherTemp").textContent = w.temp + "°";
-            $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + w.desc + " · 湿度 " + w.humidity + "%";
-          } catch (e) {
-            $("weatherDesc").textContent = "天气加载失败（API 不可达）";
+      const tasks = [
+        getServerIp().then((ip) => setIpLink("serverIp", ip)).catch(() => setIpLink("serverIp", "获取失败")),
+        measureLatency().then((ms) => {
+          const el = $("latency");
+          if (ms != null) {
+            el.textContent = ms + " ms";
+            el.className = "status-value " + (ms < 100 ? "latency-fast" : ms < 300 ? "latency-mid" : "latency-slow");
+          } else {
+            el.textContent = "检测失败";
           }
-        } else {
-          $("weatherDesc").textContent = "无法定位，天气不可用";
-        }
-      });
-      await Promise.all([serverIpTask, latencyTask, weatherTask]);
+        }).catch(() => { $("latency").textContent = "检测失败"; }),
+        getClientInfo().then(async (info) => {
+          setIpLink("userIp", info ? info.ip : "获取失败");
+          if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
+            try {
+              const w = await getWeather(info.lat, info.lon);
+              $("weatherIcon").textContent = w.icon;
+              $("weatherTemp").textContent = w.temp + "°";
+              $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + w.desc + " · 湿度 " + w.humidity + "%";
+            } catch (e) {
+              $("weatherDesc").textContent = "天气加载失败（API 不可达）";
+            }
+          } else {
+            $("weatherDesc").textContent = "无法定位，天气不可用";
+          }
+        }).catch(() => {
+          setIpLink("userIp", "获取失败");
+          $("weatherDesc").textContent = "无法获取天气";
+        })
+      ];
+
+      await Promise.allSettled(tasks);
     }
 `;
+
         html = html.slice(0, start) + parallelInit + html.slice(end);
         document.open();
         document.write(html);
