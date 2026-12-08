@@ -23,8 +23,9 @@
     .quick-bar { max-width:580px; margin:-22px auto 34px; display:flex; align-items:flex-start; justify-content:space-around; gap:8px; padding:20px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; backdrop-filter:blur(5px); }
     .quick-site { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--text-main); text-decoration:none; transition:transform .18s; }
     .quick-site:hover { transform:translateY(-2px); }
-    .quick-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.09); font-size:23px; font-weight:700; }
-    .quick-icon.google { color:#4285f4; background:#fff; }
+    .quick-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.09); font-size:23px; font-weight:700; overflow:hidden; }
+    .quick-icon.google { background:#fff; }
+    .quick-icon.google img { width:100%; height:100%; object-fit:contain; border-radius:inherit; }
     .quick-icon.youtube { color:#fff; background:#ff0033; font-size:17px; }
     .quick-icon.github { color:#fff; background:#24292f; }
     .quick-icon.twitch { color:#fff; background:#9146ff; font-size:19px; }
@@ -38,7 +39,7 @@
         html = html.replace("  </style>", iconBarStyles + "  </style>");
 
         const iconBarMarkup = `    <nav class="quick-bar" aria-label="常用网站快捷入口">
-      <a class="quick-site" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google"><span class="quick-icon google" aria-hidden="true">G</span><span class="site-latency" id="latency-google" aria-live="polite">测速中…</span></a>
+      <a class="quick-site" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google"><span class="quick-icon google" aria-hidden="true"><img src="https://user67905.na.imgto.link/public/20261205/adb94f1e1e6af82e9f287ea9-image.avif" alt="" /></span><span class="site-latency" id="latency-google" aria-live="polite">测速中…</span></a>
       <a class="quick-site" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="quick-icon youtube" aria-hidden="true">▶</span><span class="site-latency" id="latency-youtube" aria-live="polite">测速中…</span></a>
       <a class="quick-site" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span class="quick-icon github" aria-hidden="true">⌂</span><span class="site-latency" id="latency-github" aria-live="polite">测速中…</span></a>
       <a class="quick-site" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" aria-label="Twitch"><span class="quick-icon twitch" aria-hidden="true">T</span><span class="site-latency" id="latency-twitch" aria-live="polite">测速中…</span></a>
