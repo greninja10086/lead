@@ -13,6 +13,7 @@
         const response = await fetch(sourceUrl, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         let html = await response.text();
+
         html = html.replace(
           "background:linear-gradient(135deg,var(--bg-1),var(--bg-2));",
           "background:linear-gradient(rgba(11,16,32,.55),rgba(11,16,32,.55)),url('./sfr.png') center/cover fixed;"
@@ -22,16 +23,11 @@
     .quick-bar { max-width:580px; margin:-22px auto 34px; display:flex; align-items:flex-start; justify-content:space-around; gap:8px; padding:20px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; backdrop-filter:blur(5px); }
     .quick-site { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--text-main); text-decoration:none; transition:transform .18s; }
     .quick-site:hover { transform:translateY(-2px); }
-    .quick-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.09); font-size:23px; font-weight:700; overflow:hidden; }
-    .quick-icon.google { background:transparent; }
-    .quick-icon.google svg { width:100%; height:100%; display:block; }
-    .quick-icon.youtube { color:#fff; background:#ff0033; font-size:17px; }
-    .quick-icon.github,.quick-icon.twitch,.quick-icon.netflix { color:#fff; background:transparent; }
-    .quick-icon.github svg,.quick-icon.twitch svg,.quick-icon.netflix svg { width:100%; height:100%; display:block; opacity:1; }
-    .quick-icon.github svg { fill:#fff; }
-    .quick-icon.twitch svg path:first-child { fill:#a970ff; }
-    .quick-icon.twitch svg path:last-child { fill:#fff; }
-    .quick-icon.netflix svg { filter:none; }
+    .quick-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.09); overflow:hidden; }
+    .quick-icon svg { width:100%; height:100%; display:block; }
+    .quick-icon.youtube { color:#fff; background:#ff0033; }
+    .quick-icon.youtube svg { width:25px; height:25px; }
+    .quick-icon.github,.quick-icon.twitch,.quick-icon.netflix { background:transparent; }
     .site-latency { min-height:16px; color:var(--text-sub); font-size:12px; white-space:nowrap; }
     .site-latency.latency-fast { color:#68d391; }
     .site-latency.latency-mid { color:#f6ad55; }
@@ -40,46 +36,26 @@
 `;
         html = html.replace("  </style>", iconBarStyles + "  </style>");
 
+        const icons = {
+          google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6.02c4.41-4.08 7.09-10.14 7.09-17.67z"/><path fill="#FBBC05" d="M10.53 28.59A14.46 14.46 0 0 1 9.74 24c0-1.59.28-3.13.79-4.59l-7.98-6.19A23.96 23.96 0 0 0 0 24c0 3.84.92 7.47 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.82l-7.73-6.02c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.87l-7.97 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+          youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>',
+          github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.82 2.29 3.15 1.74.1-.72.4-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>',
+          twitch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#9146FF" d="M3 2 1.5 5.8V20h5v2.5H9l2.5-2.5h4l7-7V2H3Zm17 10.2-4 4h-5l-2.5 2.5v-2.5H5V4h15v8.2Z"/><path fill="#fff" d="M10 7h2v5h-2zm5 0h2v5h-2z"/></svg>',
+          netflix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#E50914" d="M5.2 2.5c1.2-.2 2.4-.3 3.6-.4l6.4 13.5V2.1c1.2.1 2.4.2 3.6.4v19c-1.2-.2-2.4-.3-3.6-.4L8.8 7.6v13.5c-1.2.1-2.4.2-3.6.4v-19z"/></svg>'
+        };
         const iconBarMarkup = `    <nav class="quick-bar" aria-label="常用网站快捷入口">
-      <a class="quick-site" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google"><span class="quick-icon google" aria-hidden="true">G</span><span class="site-latency" id="latency-google">检测中…</span></a>
-      <a class="quick-site" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="quick-icon youtube" aria-hidden="true">▶</span><span class="site-latency" id="latency-youtube">检测中…</span></a>
-      <a class="quick-site" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span class="quick-icon github" aria-hidden="true">GH</span><span class="site-latency" id="latency-github">检测中…</span></a>
-      <a class="quick-site" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" aria-label="Twitch"><span class="quick-icon twitch" aria-hidden="true">T</span><span class="site-latency" id="latency-twitch">检测中…</span></a>
-      <a class="quick-site" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer" aria-label="Netflix"><span class="quick-icon netflix" aria-hidden="true">N</span><span class="site-latency" id="latency-netflix">检测中…</span></a>
+      <a class="quick-site" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google"><span class="quick-icon google" aria-hidden="true">${icons.google}</span><span class="site-latency" id="latency-google">检测中…</span></a>
+      <a class="quick-site" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="quick-icon youtube" aria-hidden="true">${icons.youtube}</span><span class="site-latency" id="latency-youtube">检测中…</span></a>
+      <a class="quick-site" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span class="quick-icon github" aria-hidden="true">${icons.github}</span><span class="site-latency" id="latency-github">检测中…</span></a>
+      <a class="quick-site" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" aria-label="Twitch"><span class="quick-icon twitch" aria-hidden="true">${icons.twitch}</span><span class="site-latency" id="latency-twitch">检测中…</span></a>
+      <a class="quick-site" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer" aria-label="Netflix"><span class="quick-icon netflix" aria-hidden="true">${icons.netflix}</span><span class="site-latency" id="latency-netflix">检测中…</span></a>
     </nav>`;
         const formEnd = "    </form>";
         if (!html.includes(formEnd)) throw new Error("找不到搜索栏位置");
         html = html.replace(formEnd, formEnd + "\n" + iconBarMarkup);
 
-        const start = html.indexOf("    async function initWidgets() {");
-        const end = html.indexOf("    initWidgets();", start);
-        if (start === -1 || end === -1) throw new Error("找不到状态组件初始化代码");
-        const parallelInit = `    async function initWidgets() {
-      const serverIpTask = getServerIp().then((ip) => setIpLink("serverIp", ip));
-      const latencyTask = measureLatency().then((ms) => {
-        const el = $("latency");
-        if (ms != null) {
-          el.textContent = ms + " ms";
-          el.className = "status-value " + (ms < 100 ? "latency-fast" : ms < 300 ? "latency-mid" : "latency-slow");
-        } else { el.textContent = "检测失败"; }
-      });
-      const weatherTask = getClientInfo().then(async (info) => {
-        setIpLink("userIp", info ? info.ip : "获取失败");
-        if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
-          try {
-            const w = await getWeather(info.lat, info.lon);
-            $("weatherIcon").textContent = w.icon;
-            $("weatherTemp").textContent = w.temp + "°";
-            $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + w.desc + " · 湿度 " + w.humidity + "%";
-          } catch (e) { $("weatherDesc").textContent = "天气加载失败（API 不可达）"; }
-        } else { $("weatherDesc").textContent = "无法定位，天气不可用"; }
-      });
-      await Promise.all([serverIpTask, latencyTask, weatherTask]);
-    }
-`;
-        html = html.slice(0, start) + parallelInit + html.slice(end);
-
-        const siteLatencyScript = `    function measureSiteLatency(imageUrl) {
+        const siteLatencyScript = `
+    function measureSiteLatency(imageUrl) {
       return new Promise((resolve) => {
         const image = new Image();
         const startedAt = performance.now();
@@ -89,16 +65,9 @@
         image.src = imageUrl + (imageUrl.includes("?") ? "&" : "?") + "_ping=" + Date.now();
       });
     }
-    const siteLatencyTargets = [
-      ["latency-google", "https://www.google.com/favicon.ico"],
-      ["latency-youtube", "https://www.youtube.com/favicon.ico"],
-      ["latency-github", "https://github.com/favicon.ico"],
-      ["latency-twitch", "https://www.twitch.tv/favicon.ico"],
-      ["latency-netflix", "https://www.netflix.com/favicon.ico"]
-    ];
-    siteLatencyTargets.forEach(([id, url]) => {
+    [["latency-google", "https://www.google.com/favicon.ico"], ["latency-youtube", "https://www.youtube.com/favicon.ico"], ["latency-github", "https://github.com/favicon.ico"], ["latency-twitch", "https://www.twitch.tv/favicon.ico"], ["latency-netflix", "https://www.netflix.com/favicon.ico"]].forEach(([id, url]) => {
       measureSiteLatency(url).then((ms) => {
-        const el = $(id);
+        const el = document.getElementById(id);
         if (!el) return;
         if (ms == null) { el.textContent = "不可达"; return; }
         el.textContent = ms + " ms";
@@ -106,8 +75,7 @@
       });
     });
 `;
-        html = html.replace("    initWidgets();", siteLatencyScript + "    initWidgets();");
-
+        html = html.replace("  </script>", siteLatencyScript + "  </script>");
         document.open();
         document.write(html);
         document.close();
