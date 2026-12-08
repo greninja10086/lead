@@ -8,18 +8,18 @@
     @font-face { font-family: "PingFangRegular"; src: url("./PingFang-Regular.ttf") format("truetype"); font-display: swap; }
     :root { --bg-1:#0b1020; --bg-2:#121a30; --card-bg:rgba(255,255,255,.04); --card-border:rgba(255,255,255,.08); --item-bg:rgba(255,255,255,.04); --item-hover:rgba(99,179,237,.18); --accent:#63b3ed; --text-main:#edf2f7; --text-sub:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { min-height:100vh; font-family:"PingFangRegular",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; color:var(--text-main); background:linear-gradient(rgba(7,10,20,.55),rgba(7,10,20,.55)),url('./sfr.png') center/cover no-repeat fixed; line-height:1.5; }
+    body { min-height:100vh; font-family:"PingFangRegular",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; color:var(--text-main); background:linear-gradient(135deg,var(--bg-1),var(--bg-2)); padding:40px 20px; }
     .container { max-width:980px; margin:0 auto; }
     .header { text-align:center; margin-bottom:32px; }
     .banner-img { max-width:100%; width:391px; height:auto; border-radius:12px; display:inline-block; box-shadow:0 8px 28px rgba(0,0,0,.35); }
-    .search-box { max-width:580px; margin:24px auto 38px; display:flex; align-items:center; gap:8px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:6px; backdrop-filter:blur(5px); }
+    .search-box { max-width:580px; margin:24px auto 38px; display:flex; align-items:center; gap:8px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:6px 10px; }
     .engine-logo { width:30px; height:30px; object-fit:contain; border-radius:7px; flex-shrink:0; background:rgba(255,255,255,.06); padding:3px; }
-    .search-box select { background:rgba(255,255,255,.04); color:var(--text-main); border:1px solid rgba(255,255,255,.1); border-radius:10px; height:40px; padding:0 12px; font-size:14px; outline:none; cursor:pointer; backdrop-filter:blur(5px); transition:border-color .2s,background .2s; }
+    .search-box select { background:rgba(255,255,255,.04); color:var(--text-main); border:1px solid rgba(255,255,255,.1); border-radius:10px; height:40px; padding:0 12px; font-size:14px; outline:none; }
     .search-box select:hover { border-color:rgba(99,179,237,.5); background:rgba(99,179,237,.12); }
     .search-box select option { background:#141c31; color:var(--text-main); }
     .search-box input { flex:1; background:transparent; border:none; color:var(--text-main); font-size:15px; padding:10px 8px; outline:none; }
     .search-box input::placeholder { color:var(--text-sub); }
-    .search-box button { background:var(--accent); color:#0b1020; border:none; border-radius:10px; padding:0 18px; height:40px; font-size:14px; font-weight:600; cursor:pointer; transition:opacity .2s,transform .15s; }
+    .search-box button { background:var(--accent); color:#0b1020; border:none; border-radius:10px; padding:0 18px; height:40px; font-size:14px; font-weight:600; cursor:pointer; transition:opacity .18s,transform .18s; }
     .search-box button:hover { opacity:.9; transform:translateY(-1px); }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
     .card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; backdrop-filter:blur(5px); transition:border-color .2s,transform .2s; }
@@ -92,6 +92,7 @@
       <section class="card"><h2 class="card-title">机场与通讯</h2><div class="links">
         <a class="link-item" href="https://flowercloud.net/submitticket.php" target="_blank" rel="noopener noreferrer">花云</a>
         <a class="link-item" href="https://www.fortress.com.hk/zh-hk/promotion/hahasim" target="_blank" rel="noopener noreferrer">丰泽官网</a>
+        <a class="link-item" href="https://go.klonoalink.com:10086/XDROF0nbyDVnPzUZoa/panel/clients" target="_blank" rel="noopener noreferrer">备用</a>
       </div></section>
       <section class="card"><h2 class="card-title">备用机场导航</h2><div class="links">
         <a class="link-item" href="https://52.mk/" target="_blank" rel="noopener noreferrer">品云机场导航</a>
@@ -147,8 +148,7 @@
     }
     const WEATHER = {
       0:["晴","☀️"],1:["晴间多云","🌤️"],2:["多云","⛅"],3:["阴","☁️"],45:["雾","🌫️"],48:["雾凇","🌫️"],
-      51:["毛毛雨","🌦️"],53:["小雨","🌦️"],55:["中雨","🌧️"],56:["冻雨","🌧️"],57:["冻雨","🌧️"],61:["小雨","🌧️"],63:["中雨","🌧️"],65:["大雨","🌧️"],66:["冻雨","🌧️"],67:["冻雨","🌧️"],
-      71:["小雪","🌨️"],73:["中雪","🌨️"],75:["大雪","❄️"],77:["米雪","🌨️"],80:["阵雨","🌦️"],81:["阵雨","🌧️"],82:["强阵雨","⛈️"],85:["阵雪","🌨️"],86:["阵雪","🌨️"],95:["雷阵雨","⛈️"],96:["雷暴冰雹","⛈️"],99:["强雷暴冰雹","⛈️"]
+      51:["毛毛雨","🌦️"],53:["小雨","🌦️"],55:["中雨","🌧️"],56:["冻雨","🌧️"],57:["冻雨","🌧️"],61:["小雨","🌧️"],63:["中雨","🌧️"],65:["大雨","🌧️"],66:["冻雨","🌧️"],67:["冻雨","🌧️"],71:["小雪","🌨️"],73:["中雪","🌨️"],75:["大雪","❄️"],77:["米雪","🌨️"],80:["阵雨","🌦️"],81:["阵雨","🌧️"],82:["强阵雨","⛈️"],85:["阵雪","🌨️"],86:["阵雪","🌨️"],95:["雷暴","⛈️"],96:["雷暴冰雹","⛈️"],99:["强雷暴冰雹","⛈️"]
     };
     async function getWeather(lat, lon) {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
