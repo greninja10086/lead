@@ -6,86 +6,210 @@
   <title>兽太控给拯救世界！！</title>
   <style>
     @font-face { font-family: "PingFangRegular"; src: url("./PingFang-Regular.ttf") format("truetype"); font-display: swap; }
-    :root { --accent:#63b3ed; --text:#f7fafc; --muted:#cbd5e0; --card:rgba(18,26,48,.78); --border:rgba(255,255,255,.12); }
-    * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; padding:32px 18px 48px; color:var(--text); font-family:"PingFangRegular",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; background:linear-gradient(rgba(11,16,32,.48),rgba(11,16,32,.48)),url("./sfr.png") center/cover fixed; }
-    .container { max-width:980px; margin:auto; }
-    .header { text-align:center; margin-bottom:24px; }
-    .header h1 { margin:0 0 8px; font-size:27px; }
-    .header p { margin:0; color:var(--muted); }
-    .search-box { max-width:580px; margin:24px auto 34px; display:flex; gap:8px; padding:7px; border:1px solid var(--border); border-radius:14px; background:var(--card); backdrop-filter:blur(12px); }
-    .search-box select,.search-box input,.search-box button { height:42px; border:0; border-radius:10px; color:var(--text); }
-    .search-box select { max-width:120px; padding:0 10px; background:#202945; }
-    .search-box select option { background:#202945; }
-    .search-box input { min-width:0; flex:1; padding:0 12px; outline:none; background:rgba(255,255,255,.06); }
-    .search-box input::placeholder { color:var(--muted); }
-    .search-box button { padding:0 18px; cursor:pointer; color:#0b1020; background:var(--accent); font-weight:700; }
-    .quick-bar { max-width:580px; margin:-20px auto 34px; display:flex; justify-content:space-around; gap:8px; padding:16px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
-    .quick-site { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--text); text-decoration:none; }
-    .quick-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.1); font-size:18px; font-weight:800; }
-    .quick-icon.google { color:#4285f4; } .quick-icon.youtube { color:#fff; background:#ff0033; } .quick-icon.github { color:#fff; background:#24292f; } .quick-icon.twitch { color:#fff; background:#9146ff; } .quick-icon.netflix { color:#fff; background:#e50914; }
+    :root { --bg-1:#0b1020; --bg-2:#121a30; --card-bg:rgba(255,255,255,.04); --card-border:rgba(255,255,255,.08); --item-bg:rgba(255,255,255,.04); --item-hover:rgba(99,179,237,.18); --accent:#63b3ed; --text-main:#edf2f7; --text-sub:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; font-family:"PingFangRegular",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; color:var(--text-main); background:linear-gradient(135deg,var(--bg-1),var(--bg-2)); padding:40px 20px; }
+    .container { max-width:980px; margin:0 auto; }
+    .header { text-align:center; margin-bottom:32px; }
+    .banner-img { max-width:100%; width:391px; height:auto; border-radius:12px; display:inline-block; box-shadow:0 8px 28px rgba(0,0,0,.35); }
+    .search-box { max-width:580px; margin:24px auto 38px; display:flex; align-items:center; gap:8px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:6px 10px; }
+    .engine-logo { width:30px; height:30px; object-fit:contain; border-radius:7px; flex-shrink:0; background:rgba(255,255,255,.06); padding:3px; }
+    .search-box select { background:rgba(255,255,255,.04); color:var(--text-main); border:1px solid rgba(255,255,255,.1); border-radius:10px; height:40px; padding:0 12px; font-size:14px; outline:none; }
+    .search-box select:hover { border-color:rgba(99,179,237,.5); background:rgba(99,179,237,.12); }
+    .search-box select option { background:#141c31; color:var(--text-main); }
+    .search-box input { flex:1; min-width:0; background:transparent; border:none; color:var(--text-main); font-size:15px; padding:10px 8px; outline:none; }
+    .search-box input::placeholder { color:var(--text-sub); }
+    .search-box button { flex-shrink:0; background:var(--accent); color:#0b1020; border:none; border-radius:10px; padding:0 18px; height:40px; font-size:14px; font-weight:600; cursor:pointer; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
-    .card { padding:20px; border:1px solid var(--border); border-radius:16px; background:var(--card); backdrop-filter:blur(10px); }
-    .card-title { display:flex; align-items:center; gap:8px; margin:0 0 14px; color:var(--accent); font-size:15px; }
-    .card-title::before { content:""; width:4px; height:15px; border-radius:2px; background:var(--accent); }
+    .card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; backdrop-filter:blur(5px); transition:border-color .2s,transform .2s; }
+    .card:hover { border-color:rgba(99,179,237,.35); transform:translateY(-2px); }
+    .card-title { font-size:15px; font-weight:600; color:var(--accent); margin-bottom:14px; display:flex; align-items:center; gap:8px; letter-spacing:.5px; }
+    .card-title::before { content:""; width:4px; height:15px; border-radius:2px; background:var(--accent); display:inline-block; }
     .links { display:flex; flex-wrap:wrap; gap:10px; }
-    .link-item { padding:9px 14px; border:1px solid var(--border); border-radius:10px; color:var(--text); background:rgba(255,255,255,.055); text-decoration:none; transition:.18s; }
-    .link-item:hover { transform:translateY(-2px); border-color:rgba(99,179,237,.55); background:rgba(99,179,237,.16); }
-    .wide { grid-column:1/-1; }
-    .footer { margin-top:38px; text-align:center; color:var(--muted); font-size:12px; }
-    @media(max-width:600px) { body { padding:20px 12px 36px; } .quick-bar { display:none; } .search-box select { max-width:92px; } .search-box button { padding:0 12px; } }
+    .link-item { display:inline-flex; align-items:center; padding:9px 14px; background:var(--item-bg); border:1px solid rgba(255,255,255,.08); border-radius:10px; color:var(--text-main); text-decoration:none; font-size:14px; transition:all .18s ease; }
+    .link-item:hover { background:var(--item-hover); border-color:rgba(99,179,237,.5); color:#fff; transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,.25); }
+    .card.wide { grid-column:1/-1; }
+    .widgets { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin:0 0 30px; }
+    .status-list { display:grid; gap:8px; }
+    .status-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 12px; background:var(--item-bg); border:1px solid rgba(255,255,255,.06); border-radius:9px; font-size:13px; }
+    .status-label { color:var(--text-sub); white-space:nowrap; }
+    .status-value { text-align:right; font-variant-numeric:tabular-nums; word-break:break-all; }
+    .status-value.ip-link { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(99,179,237,.5); cursor:pointer; }
+    .latency-fast { color:#68d391; } .latency-mid { color:#f6ad55; } .latency-slow { color:#fc8181; }
+    .weather-box { display:flex; align-items:center; gap:16px; min-height:76px; }
+    .weather-icon { font-size:42px; line-height:1; }
+    .weather-temp { font-size:30px; font-weight:600; line-height:1.1; }
+    .weather-desc { margin-top:4px; font-size:13px; color:var(--text-sub); }
+    .footer { text-align:center; margin-top:42px; font-size:12px; color:var(--text-sub); opacity:.7; }
+    @media(max-width:600px) { body { padding:24px 14px 40px; } .search-box button { padding:0 14px; } .engine-logo { display:none; } }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="header"><h1>兽太控给拯救世界！！</h1><p>个人导航页</p></header>
+  <div class="container">
+    <header class="header"><img class="banner-img" src="./generated.png" alt="导航横幅" onerror="this.style.display='none'"></header>
     <form class="search-box" id="searchForm">
+      <img id="engineLogo" class="engine-logo" src="https://www.google.com/favicon.ico" alt="搜索引擎图标">
       <select id="searchEngine" aria-label="搜索引擎">
-        <option value="https://www.google.com/search?q=">Google</option>
-        <option value="https://www.bing.com/search?q=">Bing</option>
-        <option value="https://www.youtube.com/results?search_query=">YouTube</option>
-        <option value="https://www.pixiv.net/search.php?word=">Pixiv</option>
+        <option value="https://www.google.com/search?q=" data-logo="https://www.google.com/favicon.ico">Google</option>
+        <option value="https://www.bing.com/search?q=" data-logo="https://www.bing.com/favicon.ico">Bing</option>
+        <option value="https://www.youtube.com/results?search_query=" data-logo="https://www.youtube.com/favicon.ico">YouTube</option>
+        <option value="https://www.pixiv.net/search.php?word=" data-logo="https://www.pixiv.net/favicon.ico">Pixiv</option>
       </select>
-      <input id="searchInput" type="search" placeholder="输入关键词回车搜索..." autocomplete="off">
+      <input type="text" id="searchInput" placeholder="输入关键词回车搜索..." autocomplete="off">
       <button type="submit">搜索</button>
     </form>
-    <nav class="quick-bar" aria-label="常用网站">
-      <a class="quick-site" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon google">G</span><span>Google</span></a>
-      <a class="quick-site" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon youtube">▶</span><span>YouTube</span></a>
-      <a class="quick-site" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon github">Git</span><span>GitHub</span></a>
-      <a class="quick-site" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer"><span class="quick-icon twitch">T</span><span>Twitch</span></a>
-      <a class="quick-site" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon netflix">N</span><span>Netflix</span></a>
-    </nav>
-    <section class="grid">
-      <section class="card"><h2 class="card-title">搜索与邮箱</h2><div class="links">
-        <a class="link-item" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Google</a>
-        <a class="link-item" href="https://www.bing.com/" target="_blank" rel="noopener noreferrer">Bing</a>
-        <a class="link-item" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">Gmail</a>
-        <a class="link-item" href="https://mail.qq.com/" target="_blank" rel="noopener noreferrer">QQ 邮箱</a>
+    <section class="widgets">
+      <section class="card"><h2 class="card-title">容器状态</h2><div class="status-list">
+        <div class="status-row"><span class="status-label">容器 IP</span><a class="status-value" id="serverIp" target="_blank" rel="noopener noreferrer">检测中…</a></div>
+        <div class="status-row"><span class="status-label">到用户延迟</span><span class="status-value" id="latency">检测中…</span></div>
+        <div class="status-row"><span class="status-label">你的 IP</span><a class="status-value" id="userIp" target="_blank" rel="noopener noreferrer">检测中…</a></div>
+      </div></section>
+      <section class="card"><h2 class="card-title">天气</h2><div class="weather-box"><span class="weather-icon" id="weatherIcon">⏳</span><div><div class="weather-temp" id="weatherTemp">--°</div><div class="weather-desc" id="weatherDesc">正在获取天气…</div></div></div></section>
+    </section>
+    <main class="grid">
+      <section class="card"><h2 class="card-title">搜索</h2><div class="links">
+        <a class="link-item" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Google (股沟搜索)</a>
+        <a class="link-item" href="https://www.bing.com/?form=SPHPRE1&amp;bbtnserp=1&amp;bbtnfrm=WSSHRH" target="_blank" rel="noopener noreferrer">微软大病</a>
+      </div></section>
+      <section class="card"><h2 class="card-title">邮箱</h2><div class="links">
+        <a class="link-item" href="https://mail.google.com/mail/u/0/" target="_blank" rel="noopener noreferrer">Gmail</a>
+        <a class="link-item" href="https://mail.qq.com/" target="_blank" rel="noopener noreferrer">QQ邮箱</a>
       </div></section>
       <section class="card"><h2 class="card-title">视频与直播</h2><div class="links">
-        <a class="link-item" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a class="link-item" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer">Netflix</a>
+        <a class="link-item" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">油管</a>
+        <a class="link-item" href="https://www.netflix.com/jp-en/" target="_blank" rel="noopener noreferrer">网飞</a>
         <a class="link-item" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer">Twitch</a>
       </div></section>
-      <section class="card wide"><h2 class="card-title">开发与工具</h2><div class="links">
-        <a class="link-item" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="link-item" href="https://steamdb.info/" target="_blank" rel="noopener noreferrer">SteamDB</a>
-        <a class="link-item" href="https://gg.deals/" target="_blank" rel="noopener noreferrer">GG.deals</a>
-        <a class="link-item" href="https://www.itdog.cn/" target="_blank" rel="noopener noreferrer">itdog</a>
-        <a class="link-item" href="https://www.spaceship.com/" target="_blank" rel="noopener noreferrer">Spaceship</a>
+      <section class="card"><h2 class="card-title">游戏</h2><div class="links">
+        <a class="link-item" href="https://store.nintendo.com.hk/" target="_blank" rel="noopener noreferrer">任天堂在线商店</a>
+        <a class="link-item" href="https://steamdb.info/" target="_blank" rel="noopener noreferrer">SteamDB（Steam比价）</a>
+        <a class="link-item" href="https://gg.deals/" target="_blank" rel="noopener noreferrer">GG.deals（PC比价）</a>
+        <a class="link-item" href="https://eshop-prices.com/" target="_blank" rel="noopener noreferrer">eShop-Prices（NS2低价区）</a>
+        <a class="link-item" href="https://www.dekudeals.com/" target="_blank" rel="noopener noreferrer">Deku Deals（NS2史低）</a>
       </div></section>
-    </section>
+      <section class="card"><h2 class="card-title">机场与通讯</h2><div class="links">
+        <a class="link-item" href="https://flowercloud.net/submitticket.php" target="_blank" rel="noopener noreferrer">花云</a>
+        <a class="link-item" href="https://www.fortress.com.hk/zh-hk/promotion/hahasim" target="_blank" rel="noopener noreferrer">丰泽官网</a>
+        <a class="link-item" href="https://go.klonoalink.com:10086/XDROF0nbyDVnPzUZoa/panel/clients" target="_blank" rel="noopener noreferrer">备用</a>
+      </div></section>
+      <section class="card"><h2 class="card-title">备用机场导航</h2><div class="links">
+        <a class="link-item" href="https://52.mk/" target="_blank" rel="noopener noreferrer">品云机场导航</a>
+        <a class="link-item" href="https://www.ermao.net/" target="_blank" rel="noopener noreferrer">二毛机场评测</a>
+        <a class="link-item" href="https://justmysocks6.net/" target="_blank" rel="noopener noreferrer">搬瓦工 JMS（镜像6）</a>
+        <a class="link-item" href="https://justmysocks3.net/" target="_blank" rel="noopener noreferrer">搬瓦工 JMS（镜像3）</a>
+        <a class="link-item" href="https://wgetcloud.ltd/" target="_blank" rel="noopener noreferrer">WgetCloud 备用</a>
+        <a class="link-item" href="https://mojie.me/" target="_blank" rel="noopener noreferrer">魔戒（按量备用）</a>
+      </div></section>
+      <section class="card wide"><h2 class="card-title">VPS 与路由器</h2><div class="links">
+        <a class="link-item" href="http://192.168.30.1/cgi-bin/luci/" target="_blank" rel="noopener noreferrer">immortal wrt</a>
+        <a class="link-item" href="https://wannafxxkroco.xyz/" target="_blank" rel="noopener noreferrer">自己的网站</a>
+        <a class="link-item" href="https://mail.google.com/mail/u/1/#inbox/FMfcgzQjhKcJKcfqqqcgkvCXknjdcQzl" target="_blank" rel="noopener noreferrer">VPS 重要资料</a>
+        <a class="link-item" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="link-item" href="https://console.tencentcloud.com/edgeone/makers/zone-3y7gfv096xuc/makers-vw2n2wzofrat/domain" target="_blank" rel="noopener noreferrer">导航页后台</a>
+        <a class="link-item" href="https://www.yecaoyun.com/" target="_blank" rel="noopener noreferrer">vps供应商</a>
+        <a class="link-item" href="https://www.spaceship.com/" target="_blank" rel="noopener noreferrer">域名服务商（Spaceship）</a>
+      </div></section>
+      <section class="card"><h2 class="card-title">杂项</h2><div class="links"><a class="link-item" href="https://www.itdog.cn/" target="_blank" rel="noopener noreferrer">itdogs</a></div></section>
+    </main>
     <footer class="footer">wannafxxkroco.xyz</footer>
-  </main>
+  </div>
   <script>
-    document.getElementById("searchForm").addEventListener("submit", function (event) {
+    const CONFIG = { serverIp: "" };
+    const $ = (id) => document.getElementById(id);
+    async function fetchJson(url, timeout = 7000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return await response.json();
+      } finally { clearTimeout(timer); }
+    }
+    const engineSelect = $("searchEngine");
+    const engineLogo = $("engineLogo");
+    engineSelect.addEventListener("change", function () { engineLogo.src = this.options[this.selectedIndex].dataset.logo; });
+    $("searchForm").addEventListener("submit", function (event) {
       event.preventDefault();
-      const engine = document.getElementById("searchEngine");
-      const query = document.getElementById("searchInput").value.trim();
-      if (!query) return;
-      window.open(engine.value + encodeURIComponent(query), "_blank", "noopener,noreferrer");
+      const query = $("searchInput").value.trim();
+      if (query) window.open(engineSelect.value + encodeURIComponent(query), "_blank", "noopener,noreferrer");
     });
+    async function getServerIp() {
+      if (CONFIG.serverIp) return CONFIG.serverIp;
+      const host = location.hostname;
+      if (!host || host === "localhost" || host === "127.0.0.1") return "本地环境";
+      const sources = [
+        (name) => `https://doh.pub/dns-query?name=${encodeURIComponent(name)}&type=A`,
+        (name) => `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=A`
+      ];
+      for (const buildUrl of sources) {
+        try {
+          const data = await fetchJson(buildUrl(host), 5000);
+          const answer = (data.Answer || []).find((item) => item.type === 1);
+          if (answer && answer.data) return answer.data;
+        } catch (error) { /* try the next DNS-over-HTTPS provider */ }
+      }
+      return host;
+    }
+    async function getClientInfo() {
+      const sources = [
+        async () => { const data = await fetchJson("https://ipapi.co/json/"); if (!data.ip) return null; return { ip:data.ip, lat:data.latitude, lon:data.longitude, city:data.city || data.region }; },
+        async () => { const data = await fetchJson("https://ipinfo.io/json"); if (!data.ip) return null; const [lat,lon] = (data.loc || "").split(",").map(Number); return { ip:data.ip, lat, lon, city:data.city || data.region }; },
+        async () => { const data = await fetchJson("https://myip.ipip.net/json"); const ip = data && (data.ip || (data.data && data.data.ip)); if (!ip) return null; return { ip, lat:null, lon:null, city:"" }; }
+      ];
+      for (const source of sources) { try { const result = await source(); if (result && result.ip) return result; } catch (error) { /* try the next provider */ } }
+      return null;
+    }
+    async function measureLatency() {
+      try {
+        const startedAt = performance.now();
+        await fetch(`${location.origin}/?_t=${Date.now()}`, { method:"HEAD", cache:"no-store" });
+        return Math.round(performance.now() - startedAt);
+      } catch (error) {
+        const navigation = performance.getEntriesByType("navigation")[0];
+        return navigation ? Math.round(navigation.responseEnd - navigation.requestStart) : null;
+      }
+    }
+    const WEATHER = {
+      0:["晴","☀️"],1:["晴间多云","🌤️"],2:["多云","⛅"],3:["阴","☁️"],45:["雾","🌫️"],48:["雾凇","🌫️"],
+      51:["毛毛雨","🌦️"],53:["小雨","🌦️"],55:["中雨","🌧️"],56:["冻雨","🌧️"],57:["冻雨","🌧️"],61:["小雨","🌧️"],63:["中雨","🌧️"],65:["大雨","🌧️"],
+      66:["冻雨","🌧️"],67:["冻雨","🌧️"],71:["小雪","🌨️"],73:["中雪","🌨️"],75:["大雪","❄️"],77:["雪粒","❄️"],80:["阵雨","🌦️"],81:["阵雨","🌧️"],82:["强阵雨","🌧️"],85:["阵雪","🌨️"],86:["阵雪","🌨️"],95:["雷暴","⛈️"],96:["雷暴伴冰雹","⛈️"],99:["强雷暴伴冰雹","⛈️"]
+    };
+    async function getWeather(lat, lon) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
+      const data = await fetchJson(url);
+      const current = data.current || {};
+      const [description, icon] = WEATHER[current.weather_code] || ["未知","🌡️"];
+      return { temp:Math.round(current.temperature_2m), description, icon, humidity:current.relative_humidity_2m };
+    }
+    function setIpLink(id, value) {
+      const element = $(id);
+      element.textContent = value;
+      element.removeAttribute("href");
+      element.classList.remove("ip-link");
+      const ipv4 = /^(\d{1,3}\.){3}\d{1,3}$/.test(value);
+      const ipv6 = value.includes(":") && /^[0-9a-fA-F:.]+$/.test(value);
+      if (ipv4 || ipv6) { element.href = `https://www.ip.cn/ip/${value}.html`; element.classList.add("ip-link"); }
+    }
+    async function initWidgets() {
+      setIpLink("serverIp", await getServerIp());
+      const latencyElement = $("latency");
+      const latency = await measureLatency();
+      if (latency !== null) {
+        latencyElement.textContent = latency + " ms";
+        latencyElement.className = "status-value " + (latency < 100 ? "latency-fast" : latency < 300 ? "latency-mid" : "latency-slow");
+      } else latencyElement.textContent = "无法检测";
+      const info = await getClientInfo();
+      setIpLink("userIp", info ? info.ip : "获取失败");
+      if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
+        try {
+          const weather = await getWeather(info.lat, info.lon);
+          $("weatherIcon").textContent = weather.icon;
+          $("weatherTemp").textContent = weather.temp + "°";
+          $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + weather.description + " · 湿度 " + weather.humidity + "%";
+        } catch (error) { $("weatherDesc").textContent = "天气加载失败（API 不可达）"; }
+      } else $("weatherDesc").textContent = "无法定位，天气不可用";
+    }
+    initWidgets();
   </script>
 </body>
 </html>
