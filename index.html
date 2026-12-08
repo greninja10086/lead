@@ -13,10 +13,44 @@
         const response = await fetch(sourceUrl, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         let html = await response.text();
+
         html = html.replace(
           "background:linear-gradient(135deg,var(--bg-1),var(--bg-2));",
           "background:linear-gradient(rgba(11,16,32,.55),rgba(11,16,32,.55)),url('./sfr.png') center/cover fixed;"
         );
+
+        const iconBarStyles = `
+    .quick-bar { max-width:580px; margin:-22px auto 34px; display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 14px; background:rgba(11,16,32,.55); border:1px solid var(--card-border); border-radius:14px; backdrop-filter:blur(8px); }
+    .quick-link { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--text-main); text-decoration:none; font-size:12px; transition:transform .18s,color .18s; }
+    .quick-link:hover { color:#fff; transform:translateY(-3px); }
+    .quick-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.09); font-size:22px; font-weight:700; }
+    .quick-icon.google { color:#4285f4; background:rgba(255,255,255,.95); }
+    .quick-icon.youtube { color:#fff; background:#ff0033; font-size:16px; }
+    .quick-icon.github { color:#fff; background:#24292f; }
+    .quick-icon.twitch { color:#fff; background:#9146ff; font-size:18px; }
+    .quick-icon.netflix { color:#e50914; background:rgba(255,255,255,.95); font-size:25px; }
+    .speed-test { margin-left:6px; padding:8px 12px; border:1px solid rgba(99,179,237,.45); border-radius:10px; background:rgba(99,179,237,.14); color:var(--text-main); font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }
+    .speed-test:hover { background:rgba(99,179,237,.26); }
+    .speed-test:disabled { opacity:.65; cursor:wait; }
+    .speed-result { min-width:100px; color:var(--text-sub); font-size:12px; text-align:center; }
+    @media(max-width:600px) { .quick-bar { display:none; } }
+`;
+        html = html.replace("  </style>", iconBarStyles + "  </style>");
+
+        const iconBarMarkup = `    <nav class="quick-bar" aria-label="常用网站">
+      <a class="quick-link" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon google" aria-hidden="true">G</span><span>Google</span></a>
+      <a class="quick-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon youtube" aria-hidden="true">▶</span><span>YouTube</span></a>
+      <a class="quick-link" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon github" aria-hidden="true">⌂</span><span>GitHub</span></a>
+      <a class="quick-link" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer"><span class="quick-icon twitch" aria-hidden="true">T</span><span>Twitch</span></a>
+      <a class="quick-link" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer"><span class="quick-icon netflix" aria-hidden="true">N</span><span>Netflix</span></a>
+      <button class="speed-test" id="speedTestButton" type="button">本机测速</button>
+      <span class="speed-result" id="speedResult" aria-live="polite">点击开始测速</span>
+    </nav>
+`;
+        const formEnd = "    </form>";
+        if (!html.includes(formEnd)) throw new Error("找不到搜索栏位置");
+        html = html.replace(formEnd, formEnd + "\n" + iconBarMarkup.trimEnd());
+
         const start = html.indexOf("    async function initWidgets() {");
         const end = html.indexOf("    initWidgets();", start);
         if (start === -1 || end === -1) throw new Error("找不到状态组件初始化代码");
@@ -50,6 +84,36 @@
     }
 `;
         html = html.slice(0, start) + parallelInit + html.slice(end);
+
+        const speedTestScript = `    const speedTestButton = $("speedTestButton");
+    speedTestButton.addEventListener("click", async () => {
+      const result = $("speedResult");
+      speedTestButton.disabled = true;
+      result.textContent = "测速中…";
+      const downloadSpeed = async () => {
+        const url = new URL("./sfr.png", location.href);
+        url.searchParams.set("_speedtest", Date.now());
+        const response = await fetch(url.href, { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const startedAt = performance.now();
+        const data = await response.arrayBuffer();
+        const seconds = Math.max((performance.now() - startedAt) / 1000, 0.001);
+        return data.byteLength * 8 / seconds / 1000000;
+      };
+      try {
+        const [latencyResult, speedResult] = await Promise.allSettled([measureLatency(), downloadSpeed()]);
+        const latencyText = latencyResult.status === "fulfilled" && latencyResult.value != null ? latencyResult.value + " ms" : "延迟不可用";
+        const speedText = speedResult.status === "fulfilled" ? speedResult.value.toFixed(1) + " Mbps" : "下载测速失败";
+        result.textContent = latencyText + " · " + speedText;
+      } catch (error) {
+        result.textContent = "测速失败，请重试";
+      } finally {
+        speedTestButton.disabled = false;
+      }
+    });
+`;
+        html = html.replace("    initWidgets();", speedTestScript + "    initWidgets();");
+
         document.open();
         document.write(html);
         document.close();
