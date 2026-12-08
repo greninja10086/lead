@@ -19,6 +19,9 @@
         );
 
         const iconBarStyles = `
+    :root { --card-bg:rgba(11,16,32,.78); --item-bg:rgba(11,16,32,.68); --text-main:#fff; --text-sub:#e2e8f0; }
+    body { color:#fff; }
+    .footer { opacity:1; color:#e2e8f0; }
     .quick-bar { max-width:580px; margin:-22px auto 34px; display:flex; align-items:flex-start; justify-content:space-around; gap:8px; padding:20px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; backdrop-filter:blur(5px); }
     .quick-site { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--text-main); text-decoration:none; transition:transform .18s; }
     .quick-site:hover { transform:translateY(-2px); }
