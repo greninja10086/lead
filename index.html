@@ -152,9 +152,42 @@
       } else $("weatherDesc").textContent = "无法定位，天气不可用";
     }
     initWidgets();
-    async function loadDynamicBookmarks() {
+(function injectManageUI() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .dyn-manage-btn {
+      position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(20,20,25,0.75); color: #fff; font-size: 13px; cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    body.manage-mode .dyn-manage-btn { background: rgba(220,53,69,0.88); }
+    a.link-item.is-dynamic { position: relative; }
+    body.manage-mode a.link-item.is-dynamic { padding-right: 28px; }
+    .dyn-del-btn {
+      display: none; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; line-height: 18px; text-align: center;
+      border-radius: 50%; background: rgba(220,53,69,0.92); color: #fff;
+      font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    body.manage-mode .dyn-del-btn { display: inline-block; }
+  `;
+  document.head.appendChild(style);
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "dyn-manage-btn";
+  btn.textContent = "管理书签";
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("manage-mode");
+    btn.textContent = on ? "完成" : "管理书签";
+  });
+  document.body.appendChild(btn);
+})();
+
+async function loadDynamicBookmarks() {
   try {
-    const data = await fetchJson("https://api.wannafxxkroco.xyz", 8000);
+    const data = await fetchJson("https://api.wannafxxkroco.xyz?t=" + Date.now(), 8000);
     if (!data || !data.ok || !Array.isArray(data.bookmarks)) return;
     const grid = document.querySelector("main.grid");
     if (!grid) return;
@@ -165,8 +198,7 @@
       const linksEl = card.querySelector(".links");
       if (titleEl && linksEl) cards.set(titleEl.textContent.trim(), linksEl);
     });
-
-    data.bookmarks.forEach((item) => {
+        data.bookmarks.forEach((item) => {
       if (!item.url || !item.title) return;
       const mod = (item.module || "未分类").trim();
       let linksEl = cards.get(mod);
@@ -174,6 +206,7 @@
       if (!linksEl) {
         const section = document.createElement("section");
         section.className = "card";
+        section.dataset.dynamicCard = "1";
         const h2 = document.createElement("h2");
         h2.className = "card-title";
         h2.textContent = mod;
@@ -190,11 +223,67 @@
       if (exists) return;
 
       const a = document.createElement("a");
-      a.className = "link-item";
+      a.className = "link-item is-dynamic";
       a.href = item.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.textContent = item.title;
+      a.appendChild(document.createTextNode(item.title));
+
+      const delBtn = document.createElement("span");
+      delBtn.className = "dyn-del-btn";
+      delBtn.title = "删除书签";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (delBtn.dataset.busy) return;
+        if (!item.number) {
+          alert("Worker 的 GET 接口没返回 number，先去补上");
+          return;
+        }
+        if (!confirm(`确定删除【${item.title}】？`)) return;
+
+        let key = localStorage.getItem("lead_api_key");
+        if (!key) {
+          key = prompt("输入 API Key（只填这一次，存本地浏览器里）：");
+          if (!key || !key.trim()) return;
+          key = key.trim();
+          localStorage.setItem("lead_api_key", key);
+        }
+                delBtn.dataset.busy = "1";
+        delBtn.textContent = "…";
+        try {
+          const res = await fetch(`https://api.wannafxxkroco.xyz?number=${item.number}`, {
+            method: "DELETE",
+            headers: { "X-API-Key": key },
+          });
+          const result = await res.json();
+          if (res.status === 401) {
+            localStorage.removeItem("lead_api_key");
+            alert("Key 不对，已清空，点叉号重新输一遍");
+            delBtn.textContent = "×";
+            delete delBtn.dataset.busy;
+            return;
+          }
+          if (!res.ok || !result.ok) {
+            alert("删除失败：" + JSON.stringify(result));
+            delBtn.textContent = "×";
+            delete delBtn.dataset.busy;
+            return;
+          }
+          const card = a.closest("section.card");
+          a.remove();
+          if (card && card.dataset.dynamicCard === "1" && !card.querySelector("a.link-item")) {
+            card.remove();
+          }
+        } catch (err) {
+          alert("报错：" + err);
+          delBtn.textContent = "×";
+          delete delBtn.dataset.busy;
+        }
+      });
+
+      a.appendChild(delBtn);
       linksEl.appendChild(a);
     });
   } catch (error) {
