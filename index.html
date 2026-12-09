@@ -152,15 +152,19 @@
       } else $("weatherDesc").textContent = "无法定位，天气不可用";
     }
     initWidgets();
-    (function injectManageUI() {
+   (function injectManageUI() {
   const style = document.createElement("style");
   style.textContent = `
-    .dyn-manage-btn {
+    .dyn-fab-wrap {
       position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .dyn-manage-btn, .dyn-add-btn {
       padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
       background: rgba(20,20,25,0.75); color: #fff; font-size: 13px; cursor: pointer;
       backdrop-filter: blur(8px);
     }
+    .dyn-add-btn { background: rgba(13,110,253,0.85); }
     body.manage-mode .dyn-manage-btn { background: rgba(220,53,69,0.88); }
     a.link-item.is-dynamic { position: relative; }
     body.manage-mode a.link-item.is-dynamic { padding-right: 52px; }
@@ -171,206 +175,337 @@
     }
     .dyn-edit-btn { right: 28px; background: rgba(13,110,253,0.92); }
     .dyn-del-btn { right: 6px; background: rgba(220,53,69,0.92); font-size: 13px; }
-    body.manage-mode .dyn-edit-btn,
-    body.manage-mode .dyn-del-btn { display: inline-block; }
+    body.manage-mode .dyn-edit-btn, body.manage-mode .dyn-del-btn { display: inline-block; }
+        .dyn-modal-mask {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .dyn-modal-mask.open { display: flex; }
+    .dyn-modal {
+      width: min(360px, 90vw); padding: 18px; border-radius: 14px;
+      background: rgba(24,24,30,0.94); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .dyn-modal h3 { margin: 0 0 14px; font-size: 16px; }
+    .dyn-modal label { display: block; margin-bottom: 10px; font-size: 12px; color: rgba(255,255,255,0.75); }
+    .dyn-modal input {
+      width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px;
+      border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; outline: none;
+    }
+    .dyn-modal input:focus { border-color: rgba(13,110,253,0.9); }
+    .dyn-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .dyn-modal-actions button {
+      padding: 7px 14px; border-radius: 8px; border: none; font-size: 13px; cursor: pointer;
+    }
+    .dyn-btn-cancel { background: rgba(255,255,255,0.14); color: #fff; }
+    .dyn-btn-save { background: rgba(13,110,253,0.92); color: #fff; }
   `;
   document.head.appendChild(style);
 
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "dyn-manage-btn";
-  btn.textContent = "管理书签";
-  btn.addEventListener("click", () => {
+  const wrap = document.createElement("div");
+  wrap.className = "dyn-fab-wrap";
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "dyn-add-btn";
+  addBtn.textContent = "+ 新增";
+
+  const manageBtn = document.createElement("button");
+  manageBtn.type = "button";
+  manageBtn.className = "dyn-manage-btn";
+  manageBtn.textContent = "管理书签";
+  manageBtn.addEventListener("click", () => {
     const on = document.body.classList.toggle("manage-mode");
-    btn.textContent = on ? "完成" : "管理书签";
+    manageBtn.textContent = on ? "完成" : "管理书签";
   });
-  document.body.appendChild(btn);
+       wrap.appendChild(addBtn);
+  wrap.appendChild(manageBtn);
+  document.body.appendChild(wrap);
+
+  const mask = document.createElement("div");
+  mask.className = "dyn-modal-mask";
+  mask.innerHTML = `
+    <div class="dyn-modal">
+      <h3>新增书签</h3>
+      <form id="dyn-add-form">
+        <label>名称<input id="dyn-in-title" required placeholder="比如：搬瓦工" /></label>
+        <label>网址<input id="dyn-in-url" required placeholder="https://example.com" /></label>
+        <label>分类<input id="dyn-in-mod" list="dyn-mod-list" placeholder="留空默认未分类" /></label>
+        <datalist id="dyn-mod-list"></datalist>
+        <div class="dyn-modal-actions">
+          <button type="button" class="dyn-btn-cancel">取消</button>
+          <button type="submit" class="dyn-btn-save">保存</button>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(mask);
+
+  const form = mask.querySelector("#dyn-add-form");
+  const inTitle = mask.querySelector("#dyn-in-title");
+  const inUrl = mask.querySelector("#dyn-in-url");
+  const inMod = mask.querySelector("#dyn-in-mod");
+  const modList = mask.querySelector("#dyn-mod-list");
+  const saveBtn = mask.querySelector(".dyn-btn-save");
+  const cancelBtn = mask.querySelector(".dyn-btn-cancel");
+
+  const closeModal = () => {
+    mask.classList.remove("open");
+    form.reset();
+  };
+
+  addBtn.addEventListener("click", () => {
+    modList.innerHTML = "";
+    const seen = new Set();
+    document.querySelectorAll("main.grid section.card .card-title").forEach((el) => {
+      const name = el.textContent.trim();
+      if (name && !seen.has(name)) {
+        seen.add(name);
+        const opt = document.createElement("option");
+        opt.value = name;
+        modList.appendChild(opt);
+      }
+    });
+    mask.classList.add("open");
+    inTitle.focus();
+  });
+       cancelBtn.addEventListener("click", closeModal);
+  mask.addEventListener("click", (e) => {
+    if (e.target === mask) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mask.classList.contains("open")) closeModal();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (saveBtn.disabled) return;
+
+    const title = inTitle.value.trim();
+    let url = inUrl.value.trim();
+    const module = inMod.value.trim() || "未分类";
+    if (!title || !url) return;
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+    const key = getDynApiKey();
+    if (!key) return;
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "保存中…";
+    try {
+      const res = await fetch("https://api.wannafxxkroco.xyz", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": key,
+        },
+        body: JSON.stringify({ title, url, module }),
+      });
+      const result = await res.json();
+      if (res.status === 401) {
+        localStorage.removeItem("lead_api_key");
+        alert("Key 不对，已清空，重新点保存再输一遍");
+        return;
+      }
+      if (!res.ok || !result.ok) {
+        alert("新增失败：" + JSON.stringify(result));
+        return;
+      }
+
+      const num = result.number || (result.issue && result.issue.number);
+      closeModal();
+      if (num) {
+        renderDynamicBookmark({ number: num, title, url, module });
+      } else {
+        await loadDynamicBookmarks();
+      }
+    } catch (err) {
+      alert("报错：" + err);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "保存";
+    }
+  });
 })();
 
-function getLeadApiKey() {
+function getDynApiKey() {
   let key = localStorage.getItem("lead_api_key");
   if (!key) {
     key = prompt("输入 API Key（只填这一次，存本地浏览器里）：");
-    if (!key || !key.trim()) return "";
+    if (!key || !key.trim()) return null;
     key = key.trim();
     localStorage.setItem("lead_api_key", key);
   }
   return key;
 }
-    async function loadDynamicBookmarks() {
+    function renderDynamicBookmark(item) {
+  const grid = document.querySelector("main.grid");
+  if (!grid || !item.url || !item.title) return;
+
+  const mod = (item.module || "未分类").trim();
+  let linksEl = null;
+  grid.querySelectorAll("section.card").forEach((card) => {
+    const titleEl = card.querySelector(".card-title");
+    if (titleEl && titleEl.textContent.trim() === mod) {
+      linksEl = card.querySelector(".links");
+    }
+  });
+
+  if (!linksEl) {
+    const section = document.createElement("section");
+    section.className = "card";
+    section.dataset.dynamicCard = "1";
+    const h2 = document.createElement("h2");
+    h2.className = "card-title";
+    h2.textContent = mod;
+    linksEl = document.createElement("div");
+    linksEl.className = "links";
+    section.appendChild(h2);
+    section.appendChild(linksEl);
+    grid.appendChild(section);
+  }
+
+  const exists = Array.from(linksEl.querySelectorAll("a.link-item"))
+    .some((a) => a.getAttribute("href") === item.url);
+  if (exists) return;
+
+  const a = document.createElement("a");
+  a.className = "link-item is-dynamic";
+  a.href = item.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  const titleNode = document.createTextNode(item.title);
+  a.appendChild(titleNode);
+
+  const editBtn = document.createElement("span");
+  editBtn.className = "dyn-edit-btn";
+  editBtn.title = "编辑书签";
+  editBtn.textContent = "✎";
+  editBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (a.dataset.busy) return;
+    if (!item.number) {
+      alert("Worker 的 GET 接口没返回 number，先去补上");
+      return;
+    }
+
+    const newTitle = prompt("修改标题：", item.title);
+    if (newTitle === null || !newTitle.trim()) return;
+    let newUrl = prompt("修改网址：", item.url);
+    if (newUrl === null || !newUrl.trim()) return;
+        const cleanTitle = newTitle.trim();
+    newUrl = newUrl.trim();
+    if (!/^https?:\/\//i.test(newUrl)) newUrl = "https://" + newUrl;
+    if (cleanTitle === item.title && newUrl === item.url) return;
+
+    const key = getDynApiKey();
+    if (!key) return;
+
+    a.dataset.busy = "1";
+    editBtn.textContent = "…";
+    try {
+      const res = await fetch("https://api.wannafxxkroco.xyz", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": key,
+        },
+        body: JSON.stringify({
+          number: item.number,
+          title: cleanTitle,
+          url: newUrl,
+        }),
+      });
+      const result = await res.json();
+      if (res.status === 401) {
+        localStorage.removeItem("lead_api_key");
+        alert("Key 不对，已清空，重新点编辑再输一遍");
+        return;
+      }
+      if (!res.ok || !result.ok) {
+        alert("修改失败：" + JSON.stringify(result));
+        return;
+      }
+      item.title = cleanTitle;
+      item.url = newUrl;
+      titleNode.nodeValue = cleanTitle;
+      a.href = newUrl;
+    } catch (err) {
+      alert("报错：" + err);
+    } finally {
+      editBtn.textContent = "✎";
+      delete a.dataset.busy;
+    }
+  });
+
+  const delBtn = document.createElement("span");
+  delBtn.className = "dyn-del-btn";
+  delBtn.title = "删除书签";
+  delBtn.textContent = "×";
+  delBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (a.dataset.busy) return;
+    if (!item.number) {
+      alert("Worker 的 GET 接口没返回 number，先去补上");
+      return;
+    }
+    if (!confirm(`确定删除【${item.title}】？`)) return;
+
+    const key = getDynApiKey();
+    if (!key) return;
+        a.dataset.busy = "1";
+    delBtn.textContent = "…";
+    try {
+      const res = await fetch(`https://api.wannafxxkroco.xyz?number=${item.number}`, {
+        method: "DELETE",
+        headers: { "X-API-Key": key },
+      });
+      const result = await res.json();
+      if (res.status === 401) {
+        localStorage.removeItem("lead_api_key");
+        alert("Key 不对，已清空，点叉号重新输一遍");
+        return;
+      }
+      if (!res.ok || !result.ok) {
+        alert("删除失败：" + JSON.stringify(result));
+        return;
+      }
+      const card = a.closest("section.card");
+      a.remove();
+      if (card && card.dataset.dynamicCard === "1" && !card.querySelector("a.link-item")) {
+        card.remove();
+      }
+    } catch (err) {
+      alert("报错：" + err);
+    } finally {
+      delBtn.textContent = "×";
+      delete a.dataset.busy;
+    }
+  });
+
+  a.appendChild(editBtn);
+  a.appendChild(delBtn);
+  linksEl.appendChild(a);
+}
+
+async function loadDynamicBookmarks() {
   try {
     const data = await fetchJson("https://api.wannafxxkroco.xyz?t=" + Date.now(), 8000);
     if (!data || !data.ok || !Array.isArray(data.bookmarks)) return;
-    const grid = document.querySelector("main.grid");
-    if (!grid) return;
-
-    const cards = new Map();
-    grid.querySelectorAll("section.card").forEach((card) => {
-      const titleEl = card.querySelector(".card-title");
-      const linksEl = card.querySelector(".links");
-      if (titleEl && linksEl) cards.set(titleEl.textContent.trim(), linksEl);
-    });
-
-    data.bookmarks.forEach((item) => {
-      if (!item.url || !item.title) return;
-      const mod = (item.module || "未分类").trim();
-      let linksEl = cards.get(mod);
-
-      if (!linksEl) {
-        const section = document.createElement("section");
-        section.className = "card";
-        section.dataset.dynamicCard = "1";
-        const h2 = document.createElement("h2");
-        h2.className = "card-title";
-        h2.textContent = mod;
-        linksEl = document.createElement("div");
-        linksEl.className = "links";
-        section.appendChild(h2);
-        section.appendChild(linksEl);
-        grid.appendChild(section);
-        cards.set(mod, linksEl);
-      }
-
-      const exists = Array.from(linksEl.querySelectorAll("a.link-item"))
-        .some((a) => a.getAttribute("href") === item.url);
-      if (exists) return;
-
-      const a = document.createElement("a");
-      a.className = "link-item is-dynamic";
-      a.href = item.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-
-      const titleNode = document.createTextNode(item.title);
-      a.appendChild(titleNode);
-            const editBtn = document.createElement("span");
-      editBtn.className = "dyn-edit-btn";
-      editBtn.title = "编辑书签";
-      editBtn.textContent = "✎";
-      editBtn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (a.dataset.busy) return;
-        if (!item.number) {
-          alert("Worker 的 GET 接口没返回 number，先去补上");
-          return;
-        }
-
-        const rawTitle = prompt("修改书签名称：", item.title);
-        if (rawTitle === null) return;
-        const newTitle = rawTitle.trim();
-        if (!newTitle) {
-          alert("名称不能为空");
-          return;
-        }
-
-        const rawUrl = prompt("修改书签网址：", item.url);
-        if (rawUrl === null) return;
-        const newUrl = rawUrl.trim();
-        if (!/^https?:\/\/\S+$/i.test(newUrl)) {
-          alert("网址格式不对，必须以 http:// 或 https:// 开头");
-          return;
-        }
-
-        if (newTitle === item.title && newUrl === item.url) return;
-
-        const key = getLeadApiKey();
-        if (!key) return;
-                a.dataset.busy = "1";
-        editBtn.textContent = "…";
-        try {
-          const res = await fetch("https://api.wannafxxkroco.xyz", {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              "X-API-Key": key,
-            },
-            body: JSON.stringify({
-              number: item.number,
-              title: newTitle,
-              url: newUrl,
-            }),
-          });
-          const result = await res.json();
-          if (res.status === 401) {
-            localStorage.removeItem("lead_api_key");
-            alert("Key 不对，已清空，点编辑重新输一遍");
-            return;
-          }
-          if (!res.ok || !result.ok) {
-            alert("修改失败：" + JSON.stringify(result));
-            return;
-          }
-          item.title = newTitle;
-          item.url = newUrl;
-          titleNode.nodeValue = newTitle;
-          a.href = newUrl;
-        } catch (err) {
-          alert("报错：" + err);
-        } finally {
-          editBtn.textContent = "✎";
-          delete a.dataset.busy;
-        }
-      });
-
-      const delBtn = document.createElement("span");
-      delBtn.className = "dyn-del-btn";
-      delBtn.title = "删除书签";
-      delBtn.textContent = "×";
-      delBtn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (a.dataset.busy) return;
-        if (!item.number) {
-          alert("Worker 的 GET 接口没返回 number，先去补上");
-          return;
-        }
-        if (!confirm(`确定删除【${item.title}】？`)) return;
-
-        const key = getLeadApiKey();
-        if (!key) return;
-                a.dataset.busy = "1";
-        delBtn.textContent = "…";
-        try {
-          const res = await fetch(`https://api.wannafxxkroco.xyz?number=${item.number}`, {
-            method: "DELETE",
-            headers: { "X-API-Key": key },
-          });
-          const result = await res.json();
-          if (res.status === 401) {
-            localStorage.removeItem("lead_api_key");
-            alert("Key 不对，已清空，点叉号重新输一遍");
-            delBtn.textContent = "×";
-            delete a.dataset.busy;
-            return;
-          }
-          if (!res.ok || !result.ok) {
-            alert("删除失败：" + JSON.stringify(result));
-            delBtn.textContent = "×";
-            delete a.dataset.busy;
-            return;
-          }
-          const card = a.closest("section.card");
-          a.remove();
-          if (card && card.dataset.dynamicCard === "1" && !card.querySelector("a.link-item")) {
-            card.remove();
-          }
-        } catch (err) {
-          alert("报错：" + err);
-          delBtn.textContent = "×";
-          delete a.dataset.busy;
-        }
-      });
-
-      a.appendChild(editBtn);
-      a.appendChild(delBtn);
-      linksEl.appendChild(a);
-    });
+    data.bookmarks.forEach(renderDynamicBookmark);
   } catch (error) {
     console.error("动态书签加载失败:", error);
   }
 }
 loadDynamicBookmarks();
+    
+     
+     
+    
       
 
     
