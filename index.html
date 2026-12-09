@@ -152,6 +152,57 @@
       } else $("weatherDesc").textContent = "无法定位，天气不可用";
     }
     initWidgets();
+    async function loadDynamicBookmarks() {
+  try {
+    const data = await fetchJson("https://api.wannafxxkroco.xyz", 8000);
+    if (!data || !data.ok || !Array.isArray(data.bookmarks)) return;
+    const grid = document.querySelector("main.grid");
+    if (!grid) return;
+
+    const cards = new Map();
+    grid.querySelectorAll("section.card").forEach((card) => {
+      const titleEl = card.querySelector(".card-title");
+      const linksEl = card.querySelector(".links");
+      if (titleEl && linksEl) cards.set(titleEl.textContent.trim(), linksEl);
+    });
+
+    data.bookmarks.forEach((item) => {
+      if (!item.url || !item.title) return;
+      const mod = (item.module || "未分类").trim();
+      let linksEl = cards.get(mod);
+
+      if (!linksEl) {
+        const section = document.createElement("section");
+        section.className = "card";
+        const h2 = document.createElement("h2");
+        h2.className = "card-title";
+        h2.textContent = mod;
+        linksEl = document.createElement("div");
+        linksEl.className = "links";
+        section.appendChild(h2);
+        section.appendChild(linksEl);
+        grid.appendChild(section);
+        cards.set(mod, linksEl);
+      }
+
+      const exists = Array.from(linksEl.querySelectorAll("a.link-item"))
+        .some((a) => a.getAttribute("href") === item.url);
+      if (exists) return;
+
+      const a = document.createElement("a");
+      a.className = "link-item";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = item.title;
+      linksEl.appendChild(a);
+    });
+  } catch (error) {
+    console.error("动态书签加载失败:", error);
+  }
+}
+loadDynamicBookmarks();
+    
   </script>
 </body>
 </html>
