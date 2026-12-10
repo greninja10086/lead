@@ -502,6 +502,66 @@ async function loadDynamicBookmarks() {
   }
 }
 loadDynamicBookmarks();
+    // === 本地缓存秒开 + 自动同步补丁 ===
+(function () {
+  const CACHE_KEY = "lead_bookmarks_cache_v1";
+  const getCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); } catch { return []; } };
+  const setCache = (list) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch {} };
+
+  // 1. 网页一打开，立刻渲染本地缓存（0延迟秒开）
+  const cached = getCache();
+  if (cached.length > 0) {
+    cached.forEach(renderDynamicBookmark);
+  }
+
+  // 2. 拦截 fetch，自动同步新增/编辑/删除/拉取后的最新缓存
+  const origFetch = window.fetch;
+  window.fetch = async function (...args) {
+    const res = await origFetch.apply(this, args);
+    const url = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url) || "";
+    const method = ((args[1] && args[1].method) || "GET").toUpperCase();
+
+    if (url.startsWith("https://api.wannafxxkroco.xyz") && res.ok) {
+      res.clone().json().then((data) => {
+        if (!data || !data.ok) return;
+
+        // GET：对比云端和本地缓存，有变化则无缝重绘
+        if (method === "GET" && Array.isArray(data.bookmarks)) {
+          if (JSON.stringify(getCache()) !== JSON.stringify(data.bookmarks)) {
+            setCache(data.bookmarks);
+            document.querySelectorAll("a.link-item.is-dynamic").forEach((el) => el.remove());
+            document.querySelectorAll("section.card[data-dynamic-card='1']").forEach((c) => {
+              if (!c.querySelector("a.link-item")) c.remove();
+            });
+            data.bookmarks.forEach(renderDynamicBookmark);
+          }
+        }
+
+        // POST（新增）：追加进本地缓存
+        if (method === "POST" && data.number && args[1] && args[1].body) {
+          const req = JSON.parse(args[1].body);
+          const list = getCache();
+          if (!list.some((b) => b.number === data.number)) {
+            list.push({ number: data.number, title: req.title, url: req.url, module: req.module || "未分类" });
+            setCache(list);
+          }
+        }
+
+        // PATCH（编辑）：更新本地缓存对应项
+        if (method === "PATCH" && data.number && args[1] && args[1].body) {
+          const req = JSON.parse(args[1].body);
+          setCache(getCache().map((b) => (b.number === data.number ? { ...b, title: req.title || b.title, url: req.url || b.url } : b)));
+        }
+
+        // DELETE（删除）：从本地缓存移除
+        if (method === "DELETE" && data.number) {
+          setCache(getCache().filter((b) => b.number !== data.number));
+        }
+      }).catch(() => {});
+    }
+    return res;
+  };
+})();
     
      
      
