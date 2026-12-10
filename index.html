@@ -54,7 +54,7 @@
 </head>
 <body>
   <div class="container">
-    <header class="header"><img class="banner-img" src="./generated.png" alt="导航横幅" onerror="this.style.display='none'"></header>
+   
     <form class="search-box" id="searchForm">
       <img id="engineLogo" class="engine-logo" src="https://www.google.com/favicon.ico" alt="搜索引擎图标">
       <select id="searchEngine" aria-label="搜索引擎">
@@ -111,45 +111,105 @@
     [["latency-youtube","https://www.youtube.com/favicon.ico"],["latency-twitch","https://www.twitch.tv/favicon.ico"],["latency-netflix","https://www.netflix.com/favicon.ico"],["latency-github","https://github.com/favicon.ico"]].forEach(([id,url]) => {
       measureSiteLatency(url).then((ms) => { const element = $(id); if (ms === null) { element.textContent = "不可达"; return; } element.textContent = ms + " ms"; element.classList.add(ms < 150 ? "latency-fast" : ms < 400 ? "latency-mid" : "latency-slow"); });
     });
-    async function getServerIp() {
+  async function getServerIp() {
       if (CONFIG.serverIp) return CONFIG.serverIp;
-      const host = location.hostname; if (!host || host === "localhost" || host === "127.0.0.1") return "本地环境";
-      const sources = [(name) => `https://doh.pub/dns-query?name=${encodeURIComponent(name)}&type=A`,(name) => `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=A`];
-      for (const build of sources) { try { const data = await fetchJson(build(host),5000); const answer = (data.Answer || []).find((item) => item.type === 1); if (answer && answer.data) return answer.data; } catch (error) {} }
+      const host = location.hostname;
+      if (!host || host === "localhost" || host === "127.0.0.1") return "本地环境";
+      // 移除了不支持浏览器 CORS 的 doh.pub，直接用支持跨域的 dns.google（超时设为 2.5 秒）
+      try {
+        const data = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`, 2500);
+        const answer = (data.Answer || []).find((item) => item.type === 1);
+        if (answer && answer.data) return answer.data;
+      } catch (error) {}
       return host;
     }
+
     async function getClientInfo() {
+      // 移除了触发 CORS 拦截的 ipapi.co，改用支持跨域的 ip.sb 和 ipinfo.io，单次超时限制为 2.5 秒
       const sources = [
-        async () => { const d = await fetchJson("https://ipapi.co/json/"); if (!d.ip) return null; return {ip:d.ip,lat:d.latitude,lon:d.longitude,city:d.city || d.region}; },
-        async () => { const d = await fetchJson("https://ipinfo.io/json"); if (!d.ip) return null; const [lat,lon] = (d.loc || "").split(",").map(Number); return {ip:d.ip,lat,lon,city:d.city || d.region}; },
-        async () => { const d = await fetchJson("https://myip.ipip.net/json"); const ip = d && (d.ip || (d.data && d.data.ip)); if (!ip) return null; return {ip,lat:null,lon:null,city:""}; }
+        async () => {
+          const d = await fetchJson("https://api.ip.sb/geoip", 2500);
+          if (!d.ip) return null;
+          return { ip: d.ip, lat: d.latitude, lon: d.longitude, city: d.city || d.region };
+        },
+        async () => {
+          const d = await fetchJson("https://ipinfo.io/json", 2500);
+          if (!d.ip) return null;
+          const [lat, lon] = (d.loc || "").split(",").map(Number);
+          return { ip: d.ip, lat, lon, city: d.city || d.region };
+        }
       ];
-      for (const source of sources) { try { const result = await source(); if (result && result.ip) return result; } catch (error) {} }
+      for (const source of sources) {
+        try {
+          const result = await source();
+          if (result && result.ip) return result;
+        } catch (error) {}
+      }
       return null;
     }
+
     async function measureLatency() {
-      try { const started = performance.now(); await fetch(`${location.origin}/?_t=${Date.now()}`,{method:"HEAD",cache:"no-store"}); return Math.round(performance.now()-started); }
-      catch (error) { const nav = performance.getEntriesByType("navigation")[0]; return nav ? Math.round(nav.responseEnd-nav.requestStart) : null; }
+      try {
+        const started = performance.now();
+        await fetch(`${location.origin}/?_t=${Date.now()}`, { method: "HEAD", cache: "no-store" });
+        return Math.round(performance.now() - started);
+      } catch (error) {
+        const nav = performance.getEntriesByType("navigation")[0];
+        return nav ? Math.round(nav.responseEnd - nav.requestStart) : null;
+      }
     }
+
     const WEATHER = {0:["晴","☀️"],1:["晴间多云","🌤️"],2:["多云","⛅"],3:["阴","☁️"],45:["雾","🌫️"],48:["雾凇","🌫️"],51:["小雨","🌦️"],53:["中雨","🌧️"],61:["大雨","🌧️"],63:["暴雨","⛈️"],65:["特大暴雨","⛈️"],71:["小雪","🌨️"],73:["中雪","🌨️"],75:["大雪","❄️"],95:["雷暴","⛈️"]};
-    async function getWeather(lat,lon) {
-      const data = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`);
-      const current = data.current || {}; const [description,icon] = WEATHER[current.weather_code] || ["未知","🌡️"];
-      return {temp:Math.round(current.temperature_2m),description,icon,humidity:current.relative_humidity_2m};
+    async function getWeather(lat, lon) {
+      const data = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`, 3000);
+      const current = data.current || {};
+      const [description, icon] = WEATHER[current.weather_code] || ["未知", "🌡️"];
+      return { temp: Math.round(current.temperature_2m), description, icon, humidity: current.relative_humidity_2m };
     }
-    function setIpLink(id,value) {
-      const element = $(id); element.textContent = value; element.removeAttribute("href"); element.classList.remove("ip-link");
-      const ipv4 = /^([0-9]{1,3}\.){3}[0-9]{1,3}$/.test(value); const ipv6 = value.includes(":") && /^[0-9a-fA-F:.]+$/.test(value);
-      if (ipv4 || ipv6) { element.href = `https://www.ip.cn/ip/${value}.html`; element.classList.add("ip-link"); }
+
+    function setIpLink(id, value) {
+      const element = $(id);
+      element.textContent = value;
+      element.removeAttribute("href");
+      element.classList.remove("ip-link");
+      const ipv4 = /^([0-9]{1,3}\.){3}[0-9]{1,3}$/.test(value);
+      const ipv6 = value.includes(":") && /^[0-9a-fA-F:.]+$/.test(value);
+      if (ipv4 || ipv6) {
+        element.href = `https://www.ip.cn/ip/${value}.html`;
+        element.classList.add("ip-link");
+      }
     }
+
     async function initWidgets() {
-      setIpLink("serverIp",await getServerIp()); const latency = await measureLatency(); const latencyElement = $("latency");
-      if (latency !== null) { latencyElement.textContent = latency + " ms"; latencyElement.className = "status-value " + (latency < 100 ? "latency-fast" : latency < 300 ? "latency-mid" : "latency-slow"); } else latencyElement.textContent = "无法检测";
-      const info = await getClientInfo(); setIpLink("userIp",info ? info.ip : "获取失败");
+      // 并行同时发起 IP 检测和延迟检测，不再一个等完再等下一个
+      const [serverIp, latency, info] = await Promise.all([
+        getServerIp(),
+        measureLatency(),
+        getClientInfo()
+      ]);
+
+      setIpLink("serverIp", serverIp);
+      const latencyElement = $("latency");
+      if (latency !== null) {
+        latencyElement.textContent = latency + " ms";
+        latencyElement.className = "status-value " + (latency < 100 ? "latency-fast" : latency < 300 ? "latency-mid" : "latency-slow");
+      } else {
+        latencyElement.textContent = "无法检测";
+      }
+
+      setIpLink("userIp", info ? info.ip : "获取失败");
       if (info && Number.isFinite(info.lat) && Number.isFinite(info.lon)) {
-        try { const weather = await getWeather(info.lat,info.lon); $("weatherIcon").textContent = weather.icon; $("weatherTemp").textContent = weather.temp + "°"; $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + weather.description + " · 湿度 " + weather.humidity + "%"; }
-        catch (error) { $("weatherDesc").textContent = "天气加载失败（API 不可达）"; }
-      } else $("weatherDesc").textContent = "无法定位，天气不可用";
+        try {
+          const weather = await getWeather(info.lat, info.lon);
+          $("weatherIcon").textContent = weather.icon;
+          $("weatherTemp").textContent = weather.temp + "°";
+          $("weatherDesc").textContent = (info.city ? info.city + " · " : "") + weather.description + " · 湿度 " + weather.humidity + "%";
+        } catch (error) {
+          $("weatherDesc").textContent = "天气加载失败";
+        }
+      } else {
+        $("weatherDesc").textContent = "无法定位，天气不可用";
+      }
     }
     initWidgets();
    (function injectManageUI() {
